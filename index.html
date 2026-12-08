@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Buscador de viajes · J. F. Olivar</title>
+<meta name="description" content="Prepara un viaje en un solo sitio: vuelos, alojamiento, trenes, coches, traslados, excursiones y cruceros en todos los buscadores, ficha del destino, presupuesto y viajes guardados.">
+<meta name="author" content="Juan Felipe Olivar Londoño">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b1722">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Buscador de viajes · J. F. Olivar">
+<meta property="og:description" content="Todos los buscadores de viaje a la vez, con ficha del destino y presupuesto.">
+<meta property="og:locale" content="es_ES">
+<meta property="og:url" content="https://jfolivarl.github.io/buscador-de-viajes/">
+<meta property="og:image" content="https://jfolivarl.github.io/buscador-de-viajes/icon-512.png">
+<link rel="canonical" href="https://jfolivarl.github.io/buscador-de-viajes/">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Buscador">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-avion" viewBox="0 0 24 24"><path d="M21 15.5v-1.8l-8-5V4.5a1.5 1.5 0 0 0-3 0v4.2l-8 5v1.8l8-2.4v4.4l-2 1.5V21l3.5-1 3.5 1v-2l-2-1.5v-4.4z"/></symbol>
+  <symbol id="i-cama" viewBox="0 0 24 24"><path d="M3 6v13M3 15h18v4M21 15v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="11" r="2"/></symbol>
+  <symbol id="i-tren" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="14" rx="3"/><path d="M6 11h12M9 21l1.5-4M15 21l-1.5-4"/><circle cx="9.5" cy="14" r=".6"/><circle cx="14.5" cy="14" r=".6"/></symbol>
+  <symbol id="i-llave" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8M16 7l2 2M14 9l2 2"/></symbol>
+  <symbol id="i-coche" viewBox="0 0 24 24"><path d="M5 16V12l1.8-4.5A2 2 0 0 1 8.7 6h6.6a2 2 0 0 1 1.9 1.5L19 12v4z"/><path d="M5 12h14M5 16v2.5M19 16v2.5"/><circle cx="8" cy="14" r=".6"/><circle cx="16" cy="14" r=".6"/></symbol>
+  <symbol id="i-brujula" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></symbol>
+  <symbol id="i-barco" viewBox="0 0 24 24"><path d="M4 15h16l-2 4H6z"/><path d="M6 15V10h12v5M9 10V7h6v3M12 4v3"/><path d="M3 21c1.5 0 1.5-1 3-1s1.5 1 3 1 1.5-1 3-1 1.5 1 3 1 1.5-1 3-1 1.5 1 3 1"/></symbol>
+  <symbol id="i-flecha" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></symbol>
+  <symbol id="i-intercambio" viewBox="0 0 24 24"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></symbol>
+  <symbol id="i-portapapeles" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+  <symbol id="i-borrar" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></symbol>
+  <symbol id="i-guardar" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></symbol>
+  <symbol id="i-compartir" viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></symbol>
+  <symbol id="i-mas" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-cerrar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-casa" viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5M6.5 10v9h11v-9M10 19v-5h4v5"/></symbol>
+  <symbol id="i-adelante" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol>
+  <symbol id="i-editar" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></symbol>
+</svg>
+
+<a class="skip" href="#vista">Saltar al contenido</a>
+
+<header class="top">
+  <svg class="deco" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><circle cx="100" cy="100" r="95"/><circle cx="100" cy="100" r="75"/><circle cx="100" cy="100" r="55"/><circle cx="100" cy="100" r="35"/><circle cx="100" cy="100" r="15"/></svg>
+  <div class="wrap">
+    <div class="brand">
+      <a href="#viaje" class="logo" aria-label="Buscador de viajes, ir a Viaje"><svg class="logo-svg" viewBox="60 60 1120 1134" width="60" height="60" aria-hidden="true" focusable="false"><defs><mask id="logo-m" maskUnits="userSpaceOnUse" x="0" y="0" width="1254" height="1254"><rect width="1254" height="1254" fill="#fff"/><rect x="525" y="60" width="200" height="190" fill="#000"/><circle cx="155" cy="627" r="52" fill="#000"/><circle cx="1083" cy="627" r="52" fill="#000"/><circle cx="615" cy="1090" r="52" fill="#000"/></mask></defs><circle cx="619" cy="627" r="464" fill="none" stroke="#FEBB01" stroke-width="24" mask="url(#logo-m)"/><g fill="#FEBB01"><circle cx="155" cy="627" r="38"/><circle cx="1083" cy="627" r="38"/><circle cx="615" cy="1090" r="38"/><path d="M695 238.6H657.7L595.3 144.1V238.6H558V85.4H595.3L657.7 180.3V85.4H695Z"/></g><path d="M780 750 L895 865" stroke="#FEBB01" stroke-width="92" stroke-linecap="round" fill="none"/><circle cx="580" cy="560" r="245" fill="#0f3f7a" stroke="currentColor" stroke-width="42"/><path fill="#FEBB01" fill-rule="evenodd" d="M584 720 L509 600 A95 95 0 1 1 659 600 Z M538 543 a46 46 0 1 0 92 0 a46 46 0 1 0 -92 0 Z"/></svg></a>
+      <div class="marca">
+        <h1>Buscador de viajes</h1>
+        <p>Vuelos, hoteles y más en un toque</p>
+        <div class="nbs">
+          <button type="button" class="nbtn" id="limpiar"><svg class="ico" aria-hidden="true"><use href="#i-mas"/></svg><span>Nuevo viaje</span></button>
+          <button type="button" class="nbtn" id="guardar"><svg class="ico" aria-hidden="true"><use href="#i-guardar"/></svg><span>Guardar</span></button>
+        </div>
+      </div>
+      <p class="fecha" id="hoy"></p>
+    </div>
+    <nav class="pestanas" aria-label="Secciones">
+      <a href="#viaje" data-vista="viaje"><svg class="ico" aria-hidden="true"><use href="#i-casa"/></svg>Viaje</a>
+      <a href="#buscar" data-vista="buscar">Buscar</a>
+      <a href="#presupuesto" data-vista="presupuesto">Precio</a>
+      <a href="#guardados" data-vista="guardados">Guardados</a>
+    </nav>
+  </div>
+</header>
+
+<main id="vista" tabindex="-1">
+
+<!-- ============ VIAJE ============ -->
+<section class="vista wrap" data-vista="viaje" aria-labelledby="t-viaje">
+  <div class="head"><i></i><h2 id="t-viaje">Tu viaje</h2></div>
+  <form id="form" class="tarjeta" autocomplete="off" novalidate>
+    <div class="banner">
+      <img src="paso-viaje.webp" alt="" width="381" height="400" decoding="async">
+      <p><b>1 · Rellena el viaje</b>Origen, destino, fechas y quién viaja. Se guarda solo.</p>
+    </div>
+    <div class="ruta">
+      <label class="campo"><span>Origen</span><input id="origen" name="origen" list="aeropuertos" placeholder="ZAZ · Zaragoza" enterkeyhint="next"></label>
+      <button type="button" id="cambiar" class="btn-ico" aria-label="Intercambiar origen y destino"><svg class="ico" aria-hidden="true"><use href="#i-intercambio"/></svg></button>
+      <label class="campo"><span>Destino</span><input id="destino" name="destino" list="aeropuertos" placeholder="BCN · Barcelona" enterkeyhint="next"></label>
+    </div>
+    <div class="fila">
+      <label class="campo"><span>Ida</span><input id="ida" name="ida" type="date"></label>
+      <label class="campo" id="campo-vuelta"><span>Vuelta</span><input id="vuelta" name="vuelta" type="date"></label>
+      <label class="check"><input id="soloida" name="soloida" type="checkbox"><span>Solo ida</span></label>
+    </div>
+    <div class="fila">
+      <label class="campo corto"><span>Adultos</span><input id="adultos" name="adultos" type="number" min="1" max="9" value="2" inputmode="numeric"></label>
+      <label class="campo"><span>Edades de los niños</span><input id="ninos" name="ninos" placeholder="ej. 5, 8" inputmode="numeric"></label>
+      <label class="campo corto"><span>Habitaciones</span><input id="habitaciones" name="habitaciones" type="number" min="1" max="9" value="1" inputmode="numeric"></label>
+    </div>
+    <div class="fila">
+      <label class="campo"><span>Cliente o nombre del viaje</span><input id="cliente" name="cliente" placeholder="ej. Familia García" enterkeyhint="done"></label>
+    </div>
+    <p id="aviso" class="aviso" role="status"></p>
+    <a class="cta" href="#vuelos">Buscar vuelos y alojamiento<svg class="ico" aria-hidden="true"><use href="#i-adelante"/></svg></a>
+    <div class="acciones">
+      <button type="button" id="compartir" class="pill"><svg class="ico" aria-hidden="true"><use href="#i-compartir"/></svg><span>Compartir</span></button>
+      <button type="button" id="copiar" class="pill"><svg class="ico" aria-hidden="true"><use href="#i-portapapeles"/></svg><span>Copiar resumen</span></button>
+    </div>
+    <pre id="resumen" class="resumen" hidden></pre>
+  </form>
+  <datalist id="aeropuertos"></datalist>
+
+  <div class="head"><i></i><h2>Tu destino</h2></div>
+  <p id="ficha-estado" class="vacio">Escribe un destino para ver su ficha.</p>
+  <div id="ficha" class="tarjeta" hidden>
+    <h3 id="ficha-titulo" class="ficha-titulo"></h3>
+    <div class="datos" id="datos"></div>
+    <h4 class="sub" id="tiempo-titulo">Tiempo</h4>
+    <div id="tiempo" class="tiempo"></div>
+    <h4 class="sub">Festivos durante el viaje</h4>
+    <ul id="festivos" class="festivos"></ul>
+    <h4 class="sub">Mapa</h4>
+    <div class="mapa"><iframe id="mapa" title="Mapa del destino" loading="lazy" referrerpolicy="no-referrer"></iframe></div>
+    <div class="acciones" id="enlaces-destino"></div>
+  </div>
+</section>
+
+<!-- ============ BUSCAR ============ -->
+<section class="vista wrap" data-vista="buscar" aria-labelledby="t-buscar" hidden>
+  <div class="viaje-chip tarjeta">
+    <div><b id="chip-ruta"></b><small id="chip-datos"></small></div>
+    <a class="pill" href="#viaje"><svg class="ico" aria-hidden="true"><use href="#i-editar"/></svg>Editar</a>
+  </div>
+  <div class="banner">
+    <img src="paso-buscar.webp" alt="" width="403" height="400" loading="lazy" decoding="async">
+    <p><b>2 · Busca en todas las webs</b>Elige qué buscas y toca una web: se abre con tu búsqueda hecha.</p>
+  </div>
+  <div class="head"><i></i><h2 id="t-buscar">Buscar en</h2></div>
+  <nav class="tabs" aria-label="Tipo de búsqueda" id="tabs"></nav>
+  <div class="banner tarjeta" id="banner-tab">
+    <img id="tab-img" src="vuelos.webp" alt="" width="560" height="355" decoding="async">
+    <p><b id="tab-titulo">Vuelos</b><span id="tab-texto"></span></p>
+  </div>
+  <div id="lista" class="lista" aria-live="polite"></div>
+  <p class="leyenda"><b class="tag todo">Con tus datos</b> búsqueda hecha · <b class="tag dest">Con destino</b> fechas allí · <b class="tag web">Web</b> abre la página</p>
+  <a class="cta" href="#presupuesto">Apuntar los precios<svg class="ico" aria-hidden="true"><use href="#i-adelante"/></svg></a>
+</section>
+
+<!-- ============ PRESUPUESTO ============ -->
+<section class="vista wrap" data-vista="presupuesto" aria-labelledby="t-pres" hidden>
+  <div class="head"><i></i><h2 id="t-pres">Presupuesto</h2></div>
+  <div class="banner">
+    <img src="paso-presupuesto.webp" alt="" width="401" height="400" loading="lazy" decoding="async">
+    <p><b>3 · Haz el presupuesto</b>Apunta lo que te cuesta cada parte. La web suma tu margen y lo reparte por persona.</p>
+  </div>
+  <div class="tarjeta">
+    <div id="lineas" class="lineas"></div>
+    <div class="acciones">
+      <button type="button" id="anadir" class="pill"><svg class="ico" aria-hidden="true"><use href="#i-mas"/></svg><span>Añadir línea</span></button>
+    </div>
+    <div class="fila">
+      <label class="campo corto"><span>Margen %</span><input id="margen" type="number" min="0" max="100" step="0.5" value="10" inputmode="decimal"></label>
+    </div>
+    <dl class="totales" id="totales"></dl>
+  </div>
+  <button type="button" id="copiar-presupuesto" class="cta"><svg class="ico" aria-hidden="true"><use href="#i-portapapeles"/></svg><span>Copiar para el cliente</span></button>
+  <pre id="presupuesto-texto" class="resumen" hidden></pre>
+  <p class="peq muted centro">Lo que copias no enseña tus costes ni tu margen.</p>
+</section>
+
+<!-- ============ GUARDADOS ============ -->
+<section class="vista wrap" data-vista="guardados" aria-labelledby="t-guard" hidden>
+  <div class="head"><i></i><h2 id="t-guard">Viajes guardados</h2></div>
+  <p id="guardados-vacio" class="vacio">Aún no hay viajes guardados. En <a href="#viaje">Viaje</a>, pulsa «Guardar».</p>
+  <ul id="lista-guardados" class="guardados"></ul>
+</section>
+</main>
+
+<footer class="pie"><div class="wrap">
+  <p>Los precios se ven en cada web. Tus viajes se guardan solo en este navegador. Datos del destino: Open-Meteo, Frankfurter, Nager.Date y OpenStreetMap.</p>
+</div></footer>
+
+<script src="main.js"></script>
+</body>
+</html>
