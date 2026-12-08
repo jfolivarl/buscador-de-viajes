@@ -791,5 +791,9 @@
     if (borrar) borrarGuardado(borrar);
   });
 
+  /* Aviso de cookies: sale hasta que se pulsa «Entendido» */
+  if (!leerLocal('buscador-viajes-cookies')) $('cookies').hidden = false;
+  $('cookies-ok').addEventListener('click', function () { guardarLocal('buscador-viajes-cookies', true); $('cookies').hidden = true; });
+
   window.addEventListener('hashchange', ruta);
 })();

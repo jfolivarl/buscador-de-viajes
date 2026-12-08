@@ -22,6 +22,16 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Buscador">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
+<!-- Travelpayouts Drive -->
+<script nowprocket data-noptimize="1" data-cfasync="false" data-wpfc-render="false" seraph-accel-crit="1" data-no-defer="1" data-cmp-ab="2">
+  (function () {
+      var script = document.createElement("script");
+      script.async = 1;
+      script.setAttribute("data-cmp-ab","2");
+      script.src = 'https://tp-em.com/NjEzOTEw.js?t=613910';
+      document.head.appendChild(script);
+  })();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
@@ -90,7 +100,7 @@
       <button type="button" id="cambiar" class="btn-ico" aria-label="Intercambiar origen y destino"><svg class="ico" aria-hidden="true"><use href="#i-intercambio"/></svg></button>
       <label class="campo"><span>Destino</span><input id="destino" name="destino" list="aeropuertos" placeholder="BCN · Barcelona" enterkeyhint="next"></label>
     </div>
-    <div class="fila">
+    <div class="fila fechas">
       <label class="campo"><span>Ida</span><input id="ida" name="ida" type="date"></label>
       <label class="campo" id="campo-vuelta"><span>Vuelta</span><input id="vuelta" name="vuelta" type="date"></label>
       <label class="check"><input id="soloida" name="soloida" type="checkbox"><span>Solo ida</span></label>
@@ -180,8 +190,13 @@
 </main>
 
 <footer class="pie"><div class="wrap">
-  <p>Los precios se ven en cada web. Tus viajes se guardan solo en este navegador. Datos del destino: Open-Meteo, Frankfurter, Nager.Date y OpenStreetMap.</p>
+  <p>Los precios se ven en cada web. Tus viajes se guardan solo en este navegador. Algunos enlaces son de afiliado: si reservas, puedo recibir una comisión sin coste para ti. Datos del destino: Open-Meteo, Frankfurter, Nager.Date y OpenStreetMap.</p>
 </div></footer>
+
+<div class="cookies" id="cookies" role="region" aria-label="Aviso de cookies" hidden>
+  <p>Esta web usa cookies de Travelpayouts para saber si una reserva viene de aquí. No guarda tus datos del viaje.</p>
+  <button type="button" class="pill" id="cookies-ok">Entendido</button>
+</div>
 
 <script src="main.js"></script>
 </body>
