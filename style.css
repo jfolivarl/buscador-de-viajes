@@ -44,7 +44,6 @@
   --acento: #14808A;        /* botón principal, texto blanco encima */
   --acento-hover: #17909b;
   --acento-texto: #3CC0CA;  /* turquesa para texto e iconos sobre oscuro */
-  --turquesa: #1DA0AB;
   --dorado: #D6AD55;
 
   --font: 'Roboto', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
@@ -96,15 +95,9 @@ button { cursor: pointer; }
 .fecha { margin-left: auto; align-self: flex-start; text-align: right; color: #fff; font-weight: 500; font-size: .95rem; }
 .fecha::first-letter { text-transform: uppercase; }
 
-/* Acciones rápidas con borde dorado. */
-.nbs { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .7rem; }
-.nbtn { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.5rem; padding: .3rem .95rem .3rem .75rem; border: 2px solid var(--dorado); border-radius: 999px; background: transparent; color: #fff; font-weight: 500; font-size: .88rem; }
-.nbtn .ico { width: 1.125rem; height: 1.125rem; color: var(--dorado); stroke-width: 1.8; }
-
-/* Botones de pantalla: Viaje (inicio, turquesa) y la activa en dorado. */
-.pestanas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .35rem; padding-bottom: .9rem; }
+/* Botones de pantalla: el activo en dorado. */
+.pestanas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; padding-bottom: .9rem; }
 .pestanas a { display: flex; align-items: center; justify-content: center; gap: .35rem; min-height: 2.75rem; padding: .45rem .3rem; border: 1px solid rgba(255, 255, 255, .25); border-radius: 999px; color: #fff; text-decoration: none; font-weight: 500; font-size: .95rem; white-space: nowrap; }
-.pestanas a:first-child { background: rgba(29, 160, 171, .22); border-color: var(--turquesa); font-weight: 700; }
 .pestanas a[aria-current="page"] { background: var(--dorado); border-color: var(--dorado); color: var(--head); font-weight: 700; }
 .pestanas .ico { width: 1.125rem; height: 1.125rem; stroke-width: 1.6; }
 
@@ -126,23 +119,15 @@ button { cursor: pointer; }
 .banner img { flex: none; width: 6.875rem; height: auto; }
 .banner p { color: var(--muted); font-size: .95rem; line-height: 1.45; }
 .banner b { display: block; margin-bottom: .15rem; color: var(--titulo); font-size: 1.08rem; }
-#form .banner { padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
-
-/* Resumen del viaje arriba de Vuelos, Alojamiento y Más. */
-.viaje-chip { display: flex; align-items: center; justify-content: space-between; gap: .8rem; padding: .8rem 1rem; border-color: var(--dorado); margin-bottom: 1rem; }
-.viaje-chip b { display: block; color: var(--titulo); font-size: 1.1rem; }
-.viaje-chip small { display: block; color: var(--muted); font-size: .88rem; }
 
 /* 5. Formulario del viaje ================================================== */
-.ruta { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: .7rem; align-items: end; }
 .fila { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: .8rem; align-items: end; }
 .fila .campo { flex: 1 1 9rem; min-width: 0; }
 .fila .corto { flex: 0 1 7rem; }
-.fechas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; }
+.fechas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
 .campo { display: block; min-width: 0; }
 .campo span { display: block; margin-bottom: .3rem; font-size: .78rem; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
-.campo.oculto { opacity: .45; }
 
 /* Campos sin el estilo del sistema: mismo aspecto y ancho en iPhone y Android
    (Safari da a los campos de fecha un ancho mínimo propio que desborda). */
@@ -161,20 +146,15 @@ button { cursor: pointer; }
 .campo input::-webkit-inner-spin-button,
 .campo input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 
-/* Casilla «Solo ida» con estilo propio. */
-.check { display: inline-flex; align-items: center; gap: .5rem; height: 3rem; color: var(--titulo); cursor: pointer; }
-.check input { -webkit-appearance: none; appearance: none; display: grid; place-items: center; flex: none; width: 1.5rem; height: 1.5rem; margin: 0; border: 1px solid var(--pill-borde); border-radius: .4rem; background: var(--surface); cursor: pointer; }
-.check input::after { content: ""; width: .4rem; height: .75rem; border: solid #fff; border-width: 0 2px 2px 0; transform: translateY(-.08rem) rotate(45deg); opacity: 0; }
-.check input:checked { background: var(--acento); border-color: var(--acento); }
-.check input:checked::after { opacity: 1; }
-
 .aviso { margin: .8rem 0 0; color: var(--dorado); font-size: .92rem; }
 .aviso:empty { display: none; }
+.nota { margin-top: .7rem; color: var(--muted); font-size: .85rem; }
+.busqueda { margin-bottom: 1rem; }
+.busqueda .fila:first-child { margin-top: 0; }
 
 /* 6. Botones =============================================================== */
 .cta { display: flex; align-items: center; justify-content: center; gap: .5rem; width: 100%; min-height: 3.25rem; margin: 1.1rem 0 0; padding: .9rem 1rem; border: 0; border-radius: 999px; background: var(--acento); color: #fff; font-weight: 700; font-size: 1.02rem; text-decoration: none; }
 .pill { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem; padding: .45rem 1rem; border: 1px solid var(--pill-borde); border-radius: 999px; background: transparent; color: var(--titulo); font-size: .92rem; font-weight: 500; white-space: nowrap; text-decoration: none; }
-.btn-ico { display: inline-grid; place-items: center; flex: none; width: 3rem; height: 3rem; border: 1px solid var(--dorado); border-radius: 50%; background: transparent; color: var(--titulo); }
 .acciones { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .9rem; }
 
 /* 7. Ficha del destino ===================================================== */
@@ -248,10 +228,8 @@ h4.sub::before { content: ""; flex: none; width: .5rem; height: .5rem; border-ra
 /* 10. Interacción con ratón (solo en dispositivos que lo tienen) =========== */
 @media (hover: hover) {
   .pestanas a:not([aria-current="page"]):hover { background: rgba(255, 255, 255, .12); }
-  .nbtn:hover { background: rgba(214, 173, 85, .14); }
   .pill:hover, .prov:hover { border-color: var(--acento-texto); }
   .cta:hover { background: var(--acento-hover); }
-  .btn-ico:hover { border-color: var(--acento-texto); }
 }
 
 /* 11. Móvil ================================================================ */
@@ -259,29 +237,14 @@ h4.sub::before { content: ""; flex: none; width: .5rem; height: .5rem; border-ra
   .fecha { display: none; }
   .logo-svg { width: 3.25rem; height: 3.25rem; }
   .marca h1 { font-size: 1.2rem; }
-  .pestanas a { padding: .45rem .15rem; font-size: .86rem; }
-  .pestanas .ico { display: none; }
+  .pestanas a { padding: .45rem .2rem; font-size: .9rem; }
   .tarjeta { padding: .95rem; }
   .banner img { width: 5.625rem; }
-
-  /* Origen arriba; destino y botón de intercambio debajo. */
-  .ruta { grid-template-columns: minmax(0, 1fr) auto; }
-  .ruta .campo:first-child { grid-column: 1 / -1; }
-  .ruta .campo:last-of-type { order: 2; }
-  .ruta .btn-ico { order: 3; }
-
-  /* Ida y vuelta en dos columnas; «Solo ida» debajo. */
-  .fechas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .fechas .check { grid-column: 1 / -1; height: auto; }
-
   .mapa-hoteles { height: 75vh; min-height: 24rem; }
 }
-@media (max-width: 400px) {
-  .pestanas a { font-size: .8rem; }
-}
 @media (max-width: 350px) {
+  .pestanas .ico { display: none; }
   .logo-svg { width: 2.75rem; height: 2.75rem; }
-  .nbtn { padding: .3rem .7rem .3rem .55rem; font-size: .84rem; }
 }
 
 /* 12. Pantallas grandes y televisión ======================================== */
