@@ -1,29 +1,52 @@
 <!DOCTYPE html>
+<!--
+  Buscador de viajes · J. F. Olivar
+  Herramienta de trabajo de agente de viajes: vuelos y alojamiento con precios
+  dentro de la página, ficha del destino y accesos a proveedores.
+
+  Estructura
+    - Cabecera con las cuatro pantallas: Viaje, Vuelos, Alojamiento y Más.
+    - Cada pantalla es una <section class="vista"> con su hash (#viaje, …).
+    - La lógica está en main.js y los estilos en style.css.
+
+  Publicada en https://jfolivarl.github.io/buscador-de-viajes/
+-->
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Buscador de viajes · J. F. Olivar</title>
-<meta name="description" content="Mi buscador de viajes: vuelos y alojamiento con precios en la misma página, ficha del destino y accesos a trenes, excursiones y entradas.">
-<meta name="author" content="Juan Felipe Olivar Londoño">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0b1722">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Buscador de viajes · J. F. Olivar">
-<meta property="og:description" content="Vuelos y alojamiento con precios en la misma página, y ficha del destino.">
-<meta property="og:locale" content="es_ES">
-<meta property="og:url" content="https://jfolivarl.github.io/buscador-de-viajes/">
-<meta property="og:image" content="https://jfolivarl.github.io/buscador-de-viajes/icon-512.png">
-<link rel="canonical" href="https://jfolivarl.github.io/buscador-de-viajes/">
-<link rel="icon" href="icon-192.png" type="image/png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Buscador">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
-<!-- Travelpayouts Drive -->
-<script nowprocket data-noptimize="1" data-cfasync="false" data-wpfc-render="false" seraph-accel-crit="1" data-no-defer="1" data-cmp-ab="2">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Buscador de viajes · J. F. Olivar</title>
+  <meta name="description" content="Mi buscador de viajes: vuelos y alojamiento con precios en la misma página, ficha del destino y accesos a trenes, excursiones y entradas.">
+  <meta name="author" content="Juan Felipe Olivar Londoño">
+
+  <!-- Siempre en modo oscuro, tenga el dispositivo el modo que tenga -->
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b1722">
+
+  <!-- Vista previa al compartir el enlace -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Buscador de viajes · J. F. Olivar">
+  <meta property="og:description" content="Vuelos y alojamiento con precios en la misma página, y ficha del destino.">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:url" content="https://jfolivarl.github.io/buscador-de-viajes/">
+  <meta property="og:image" content="https://jfolivarl.github.io/buscador-de-viajes/icon-512.png">
+  <link rel="canonical" href="https://jfolivarl.github.io/buscador-de-viajes/">
+
+  <!-- Instalable como app (iPhone y Android) -->
+  <link rel="icon" href="icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Buscador">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+
+  <!--
+    Código de terceros, copiado tal cual lo entrega cada proveedor.
+    No modificar: Travelpayouts lo usa para verificar la web.
+  -->
+  <!-- Travelpayouts Drive: verificación de la web y enlaces de afiliado -->
+  <script nowprocket data-noptimize="1" data-cfasync="false" data-wpfc-render="false" seraph-accel-crit="1" data-no-defer="1" data-cmp-ab="2">
   (function () {
       var script = document.createElement("script");
       script.async = 1;
@@ -32,8 +55,9 @@
       document.head.appendChild(script);
   })();
 </script>
-<!-- Travelpayouts White Label: buscador de vuelos (widget 25626) -->
-<script nowprocket data-noptimize="1" data-cfasync="false" data-wpfc-render="false" seraph-accel-crit="1" data-no-defer="1">
+  <!-- Travelpayouts White Label: buscador de vuelos (widget 25626).
+       Se dibuja dentro de #tpwl-search y #tpwl-tickets, en la pantalla Vuelos. -->
+  <script nowprocket data-noptimize="1" data-cfasync="false" data-wpfc-render="false" seraph-accel-crit="1" data-no-defer="1">
   (function () {
         var script = document.createElement("script");
         script.async = 1;
@@ -42,10 +66,13 @@
         document.head.appendChild(script);
       })();
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+
+  <!-- Conexiones anticipadas a los servicios que se usan nada más abrir -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://geocoding-api.open-meteo.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -65,6 +92,7 @@
 
 <a class="skip" href="#vista">Saltar al contenido</a>
 
+<!-- Cabecera: logo, acción rápida y botones de las cuatro pantallas -->
 <header class="top">
   <svg class="deco" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><circle cx="100" cy="100" r="95"/><circle cx="100" cy="100" r="75"/><circle cx="100" cy="100" r="55"/><circle cx="100" cy="100" r="35"/><circle cx="100" cy="100" r="15"/></svg>
   <div class="wrap">
@@ -90,7 +118,7 @@
 
 <main id="vista" tabindex="-1">
 
-<!-- ============ VIAJE ============ -->
+<!-- ============ VIAJE: formulario y ficha del destino ============ -->
 <section class="vista wrap" data-vista="viaje" aria-labelledby="t-viaje">
   <div class="head"><i></i><h2 id="t-viaje">Tu viaje</h2></div>
   <form id="form" class="tarjeta" autocomplete="off" novalidate>
@@ -132,12 +160,12 @@
     <h4 class="sub">Festivos durante el viaje</h4>
     <ul id="festivos" class="festivos"></ul>
     <h4 class="sub">Mapa</h4>
-    <div class="mapa"><iframe id="mapa" title="Mapa del destino" loading="lazy" referrerpolicy="no-referrer"></iframe></div>
+    <div class="marco-externo mapa"><iframe id="mapa" title="Mapa del destino" loading="lazy" referrerpolicy="no-referrer"></iframe></div>
     <div class="acciones" id="enlaces-destino"></div>
   </div>
 </section>
 
-<!-- ============ VUELOS ============ -->
+<!-- ============ VUELOS: buscador y resultados de Travelpayouts ============ -->
 <section class="vista wrap" data-vista="vuelos" aria-labelledby="t-vuelos" hidden>
   <div class="viaje-chip tarjeta">
     <div><b data-chip="ruta"></b><small data-chip="datos"></small></div>
@@ -153,7 +181,7 @@
   </div>
 </section>
 
-<!-- ============ ALOJAMIENTO ============ -->
+<!-- ============ ALOJAMIENTO: mapa de Stay22 y enlace a Booking ============ -->
 <section class="vista wrap" data-vista="alojamiento" aria-labelledby="t-aloj" hidden>
   <div class="viaje-chip tarjeta">
     <div><b data-chip="ruta"></b><small data-chip="datos"></small></div>
@@ -164,11 +192,11 @@
     <p><b id="t-aloj">Alojamiento</b>Hoteles y apartamentos con su precio en el mapa, para tus fechas y viajeros.</p>
   </div>
   <p id="hoteles-vacio" class="vacio">Escribe el destino en <a href="#viaje">Viaje</a> para ver los alojamientos.</p>
-  <div class="mapa-hoteles"><iframe id="mapa-hoteles" title="Mapa de alojamientos con precios" loading="lazy" hidden></iframe></div>
+  <div class="marco-externo mapa-hoteles" id="caja-hoteles" hidden><iframe id="mapa-hoteles" title="Mapa de alojamientos con precios"></iframe></div>
   <a class="cta" id="comparar-booking" href="https://www.booking.com/" target="_blank" rel="noopener">Comparar en Booking<svg class="ico" aria-hidden="true"><use href="#i-flecha"/></svg></a>
 </section>
 
-<!-- ============ MÁS ============ -->
+<!-- ============ MÁS: trenes, excursiones y entradas (se rellena desde main.js) ============ -->
 <section class="vista wrap" data-vista="mas" aria-labelledby="t-mas" hidden>
   <div class="viaje-chip tarjeta">
     <div><b data-chip="ruta"></b><small data-chip="datos"></small></div>
@@ -186,6 +214,7 @@
   <p>Los precios son de cada web y se confirman al reservar. Datos del destino: Open-Meteo, Frankfurter, Nager.Date y OpenStreetMap. Vuelos: Travelpayouts. Alojamiento: Stay22.</p>
 </div></footer>
 
+<!-- Aviso de cookies de terceros; se muestra una sola vez -->
 <div class="cookies" id="cookies" role="region" aria-label="Aviso de cookies" hidden>
   <p>Esta web usa cookies de Travelpayouts y Stay22 para mostrar vuelos y alojamientos. No guarda tus datos del viaje fuera de este navegador.</p>
   <button type="button" class="pill" id="cookies-ok">Entendido</button>
