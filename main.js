@@ -2,22 +2,25 @@
  * Buscador de viajes — main.js
  * -----------------------------------------------------------------------------
  * Herramienta de trabajo de Juan Felipe Olivar Londoño, agente de viajes.
- * Reúne en una sola página la consulta de un viaje: vuelos y alojamiento con
- * precios dentro de la propia web, ficha del destino y accesos a proveedores.
+ * Reúne en una sola página la consulta de un viaje, en tres pantallas:
+ *   - Vuelos: buscador de Travelpayouts (se carga desde index.html; este
+ *     archivo no interviene).
+ *   - Hoteles: mapa de Stay22 con precios y enlace a Booking.
+ *   - Extras: ficha práctica del destino y accesos a proveedores.
  *
  * Organización del archivo
  *   1. Configuración y datos de referencia
  *   2. Utilidades (texto, fechas, almacenamiento)
- *   3. Formulario del viaje
+ *   3. Búsqueda compartida por Hoteles y Extras
  *   4. Navegación entre pantallas
- *   5. Pantalla Alojamiento (Stay22 + Booking)
- *   6. Pantalla Más (trenes, excursiones, entradas)
- *   7. Ficha del destino (Open-Meteo, Frankfurter, Nager.Date, OpenStreetMap)
+ *   5. Pantalla Hoteles (Stay22 + Booking)
+ *   6. Pantalla Extras: proveedores (trenes, excursiones, entradas)
+ *   7. Pantalla Extras: ficha del destino (Open-Meteo, Frankfurter, Nager.Date, OpenStreetMap)
  *   8. Arranque y eventos
  *
- * Privacidad: los datos del viaje solo se guardan en el navegador
- * (localStorage). Nunca se envían a un servidor propio. A los servicios
- * externos solo les llega el destino, las fechas y el número de viajeros.
+ * Privacidad: la búsqueda solo se guarda en el navegador (localStorage).
+ * Nunca se envía a un servidor propio. A los servicios externos solo les
+ * llega el destino, las fechas y el número de viajeros.
  *
  * Sin dependencias ni compilación: JavaScript estándar (ES2017) que funciona
  * directamente en GitHub Pages.
@@ -31,7 +34,7 @@
 
   /** Claves de localStorage. Cambiarlas borra lo guardado en los navegadores. */
   const ALMACEN = {
-    viaje: 'buscador-viajes',
+    busqueda: 'buscador-viajes-busqueda',
     cookies: 'buscador-viajes-cookies'
   };
 
@@ -41,10 +44,14 @@
   const STAY22_CAMPANA = 'buscador-de-viajes';
 
   /** Pantallas disponibles; coinciden con el hash de la URL (#vuelos, …). */
-  const VISTAS = ['viaje', 'vuelos', 'alojamiento', 'mas'];
+  const VISTAS = ['vuelos', 'hoteles', 'extras'];
+  const VISTA_INICIAL = 'vuelos';
 
-  /** Campos del formulario que se guardan entre visitas. */
-  const CAMPOS = ['origen', 'destino', 'ida', 'vuelta', 'adultos', 'ninos', 'habitaciones'];
+  /**
+   * Campos de la búsqueda compartida. Cada uno puede aparecer en varias
+   * pantallas (atributo data-campo); al escribir en uno se copian al resto.
+   */
+  const CAMPOS = ['destino', 'entrada', 'salida', 'adultos', 'ninos', 'habitaciones'];
 
   /** Edad máxima que cuenta como niño al calcular plazas. */
   const EDAD_MAX_NINO = 17;
@@ -56,13 +63,13 @@
   const DIA_MS = 864e5;
 
   /**
-   * Aeropuertos frecuentes para la lista de sugerencias: [código IATA, ciudad].
-   * Se puede escribir cualquier otro código o ciudad aunque no esté aquí.
+   * Destinos frecuentes: [código IATA, ciudad]. Las ciudades salen como
+   * sugerencias; el código permite escribir «TFS» y entender «Tenerife Sur».
    */
   const AEROPUERTOS = [
     ['ZAZ', 'Zaragoza'], ['MAD', 'Madrid'], ['BCN', 'Barcelona'], ['VLC', 'Valencia'], ['SVQ', 'Sevilla'],
     ['AGP', 'Málaga'], ['ALC', 'Alicante'], ['BIO', 'Bilbao'], ['PMI', 'Palma de Mallorca'], ['IBZ', 'Ibiza'],
-    ['MAH', 'Menorca'], ['TFN', 'Tenerife Norte'], ['TFS', 'Tenerife Sur'], ['LPA', 'Gran Canaria'], ['ACE', 'Lanzarote'],
+    ['MAH', 'Menorca'], ['TFN', 'Tenerife'], ['TFS', 'Tenerife'], ['LPA', 'Gran Canaria'], ['ACE', 'Lanzarote'],
     ['FUE', 'Fuerteventura'], ['SCQ', 'Santiago de Compostela'], ['OVD', 'Asturias'], ['GRX', 'Granada'], ['LIS', 'Lisboa'],
     ['OPO', 'Oporto'], ['PAR', 'París'], ['LON', 'Londres'], ['ROM', 'Roma'], ['MIL', 'Milán'],
     ['VCE', 'Venecia'], ['AMS', 'Ámsterdam'], ['BER', 'Berlín'], ['MUC', 'Múnich'], ['BRU', 'Bruselas'],
@@ -97,12 +104,12 @@
   ];
 
   /**
-   * Proveedores de la pantalla «Más», agrupados por tipo.
+   * Proveedores de la pantalla Extras, agrupados por tipo.
    * - conDestino: true si el enlace se abre ya con la ciudad de destino.
    * - inicio: página que se abre si todavía no hay destino.
-   * @type {Array<{id: string, titulo: string, proveedores: Array<{nombre: string, descripcion: string, conDestino: boolean, inicio: string, enlace: function(Viaje): string}>}>}
+   * @type {Array<{id: string, titulo: string, proveedores: Array<{nombre: string, descripcion: string, conDestino: boolean, inicio: string, enlace: function(Busqueda): string}>}>}
    */
-  const PROVEEDORES_MAS = [
+  const PROVEEDORES_EXTRAS = [
     {
       id: 'trenes', titulo: 'Trenes', proveedores: [
         { nombre: 'Renfe', descripcion: 'Trenes en España: AVE, Avlo y regionales', conDestino: false, inicio: 'https://www.renfe.com/es/es', enlace: () => 'https://www.renfe.com/es/es' },
@@ -111,13 +118,13 @@
     },
     {
       id: 'excursiones', titulo: 'Excursiones', proveedores: [
-        { nombre: 'Civitatis', descripcion: 'Excursiones y visitas en español', conDestino: true, inicio: 'https://www.civitatis.com/es/', enlace: (v) => `https://www.civitatis.com/es/${slug(v.destino.ciudad)}/` },
-        { nombre: 'GetYourGuide', descripcion: 'Tours, entradas y actividades', conDestino: true, inicio: 'https://www.getyourguide.es/', enlace: (v) => `https://www.getyourguide.es/s/?q=${enc(v.destino.ciudad)}` }
+        { nombre: 'Civitatis', descripcion: 'Excursiones y visitas en español', conDestino: true, inicio: 'https://www.civitatis.com/es/', enlace: (b) => `https://www.civitatis.com/es/${slug(b.destino)}/` },
+        { nombre: 'GetYourGuide', descripcion: 'Tours, entradas y actividades', conDestino: true, inicio: 'https://www.getyourguide.es/', enlace: (b) => `https://www.getyourguide.es/s/?q=${enc(b.destino)}` }
       ]
     },
     {
       id: 'entradas', titulo: 'Conciertos y entradas', proveedores: [
-        { nombre: 'Ticketmaster', descripcion: 'Conciertos, teatro y deporte', conDestino: true, inicio: 'https://www.ticketmaster.es/', enlace: (v) => `https://www.ticketmaster.es/search?q=${enc(v.destino.ciudad)}` }
+        { nombre: 'Ticketmaster', descripcion: 'Conciertos, teatro y deporte', conDestino: true, inicio: 'https://www.ticketmaster.es/', enlace: (b) => `https://www.ticketmaster.es/search?q=${enc(b.destino)}` }
       ]
     }
   ];
@@ -170,13 +177,27 @@
 
   /** «AAAA-MM-DD» → «DD/MM/AAAA». */
   const fechaLarga = (texto) => (texto ? `${texto.slice(8, 10)}/${texto.slice(5, 7)}/${texto.slice(0, 4)}` : '—');
-  /** «AAAA-MM-DD» → «20 dic». */
-  const fechaCorta = (texto) => deISO(texto).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
 
   /** Número entero dentro de unos límites; si no es válido, el valor por defecto. */
   function entero(valor, min, max, porDefecto) {
     const n = parseInt(valor, 10);
     return Number.isNaN(n) ? porDefecto : Math.min(max, Math.max(min, n));
+  }
+
+  /**
+   * Carga una URL en un iframe sin añadir entradas al historial.
+   * Cambiar el src de un iframe ya cargado crea un paso en el historial y el
+   * botón Atrás movería el mapa en vez de la página; por eso se sustituye
+   * el iframe por uno nuevo con la URL ya puesta.
+   * @param {string} id  id del iframe
+   * @param {string} url
+   */
+  function cargarMarco(id, url) {
+    const actual = $(id);
+    if (!actual || actual.getAttribute('src') === url) return;
+    const nuevo = actual.cloneNode(false);
+    nuevo.setAttribute('src', url);
+    actual.replaceWith(nuevo);
   }
 
   /** Crea un enlace externo seguro (otra pestaña, sin acceso a esta ventana). */
@@ -189,154 +210,144 @@
   }
 
   /* ===========================================================================
-   * 3. Formulario del viaje
+   * 3. Búsqueda compartida por Hoteles y Extras
    * ======================================================================== */
 
   /**
-   * @typedef {Object} Lugar
-   * @property {string} codigo  Código IATA si se conoce; si no, el texto escrito.
-   * @property {string} ciudad  Nombre de la ciudad.
-   *
-   * @typedef {Object} Viaje
-   * @property {Lugar}    origen
-   * @property {Lugar}    destino
-   * @property {string}   ida          «AAAA-MM-DD» o vacío.
-   * @property {string}   vuelta       «AAAA-MM-DD» o vacío (vacío si es solo ida).
-   * @property {boolean}  soloIda
+   * @typedef {Object} Busqueda
+   * @property {string}   destino      Ciudad o zona («Tenerife Sur»).
+   * @property {string}   entrada      «AAAA-MM-DD» o vacío.
+   * @property {string}   salida       «AAAA-MM-DD» o vacío.
    * @property {number}   adultos      1–9.
    * @property {number[]} edadesNinos  Edades de 0 a 17.
    * @property {number}   habitaciones 1–9.
    */
 
   const ciudadPorCodigo = new Map(AEROPUERTOS);
-  const codigoPorCiudad = new Map(AEROPUERTOS.map(([codigo, ciudad]) => [normalizar(ciudad), codigo]));
 
-  /**
-   * Interpreta lo escrito en Origen o Destino.
-   * Acepta «MAD · Madrid», «mad» o «Madrid».
-   * @param {string} texto
-   * @returns {Lugar}
-   */
-  function interpretarLugar(texto) {
+  /** Todos los campos de un tipo (puede haber uno por pantalla). */
+  const camposDe = (nombre) => $$(`[data-campo="${nombre}"]`);
+  /** Valor actual de un campo (todas sus copias tienen el mismo). */
+  const valorDe = (nombre) => (camposDe(nombre)[0] || { value: '' }).value;
+
+  /** Escribe un valor en todas las copias de un campo. */
+  function ponerValor(nombre, valor) {
+    camposDe(nombre).forEach((campo) => { campo.value = valor; });
+  }
+
+  /** Si se escribe un código IATA conocido («TFS»), se usa su ciudad. */
+  function interpretarDestino(texto) {
     const limpio = texto.trim();
-    const m = limpio.match(/^([A-Za-z]{3})(?:\s*[·-]\s*(.+))?$/);
-    if (m) {
-      const codigo = m[1].toUpperCase();
-      if (m[2] || ciudadPorCodigo.has(codigo)) {
-        return { codigo, ciudad: m[2] ? m[2].trim() : ciudadPorCodigo.get(codigo) };
-      }
-    }
-    return { codigo: codigoPorCiudad.get(normalizar(limpio)) || limpio, ciudad: limpio };
+    const codigo = limpio.toUpperCase();
+    return /^[A-Z]{3}$/.test(codigo) && ciudadPorCodigo.has(codigo) ? ciudadPorCodigo.get(codigo) : limpio;
   }
 
   /**
-   * Lee el formulario y devuelve el viaje ya validado.
-   * @returns {Viaje}
+   * Lee la búsqueda y la devuelve ya validada.
+   * @returns {Busqueda}
    */
-  function leerViaje() {
-    const soloIda = $('soloida').checked;
-    const edadesNinos = ($('ninos').value.match(/\d+/g) || [])
+  function leerBusqueda() {
+    const edadesNinos = (valorDe('ninos').match(/\d+/g) || [])
       .map(Number)
       .filter((edad) => edad <= EDAD_MAX_NINO)
       .slice(0, 8);
     return {
-      origen: interpretarLugar($('origen').value),
-      destino: interpretarLugar($('destino').value),
-      ida: $('ida').value,
-      vuelta: soloIda ? '' : $('vuelta').value,
-      soloIda,
-      adultos: entero($('adultos').value, 1, 9, 2),
+      destino: interpretarDestino(valorDe('destino')),
+      entrada: valorDe('entrada'),
+      salida: valorDe('salida'),
+      adultos: entero(valorDe('adultos'), 1, 9, 2),
       edadesNinos,
-      habitaciones: entero($('habitaciones').value, 1, 9, 1)
+      habitaciones: entero(valorDe('habitaciones'), 1, 9, 1)
     };
   }
 
   /** Noches de estancia (0 si falta alguna fecha). */
-  const noches = (v) => (v.ida && v.vuelta ? diasEntre(deISO(v.ida), deISO(v.vuelta)) : 0);
-
-  /** «2 adultos, 2 niños (5, 8 años)». */
-  function textoViajeros(v) {
-    const n = v.edadesNinos.length;
-    let texto = `${v.adultos} ${v.adultos === 1 ? 'adulto' : 'adultos'}`;
-    if (n) texto += `, ${n} ${n === 1 ? 'niño' : 'niños'} (${v.edadesNinos.join(', ')} años)`;
-    return texto;
-  }
+  const noches = (b) => (b.entrada && b.salida ? diasEntre(deISO(b.entrada), deISO(b.salida)) : 0);
 
   /** Avisos para el usuario; cadena vacía si todo está bien. */
-  function avisosViaje(v) {
-    const avisos = [];
-    if (!v.destino.ciudad) avisos.push('Escribe el destino.');
-    if (v.ida && v.vuelta && v.vuelta < v.ida) avisos.push('La vuelta es antes de la ida.');
-    return avisos.join(' ');
+  function avisosBusqueda(b) {
+    if (b.entrada && b.salida && b.salida <= b.entrada) return 'La salida tiene que ser posterior a la entrada.';
+    return '';
   }
 
-  /** Copia del formulario tal cual, para guardarla en el navegador. */
-  function valoresFormulario() {
-    const valores = { soloida: $('soloida').checked };
-    CAMPOS.forEach((campo) => { valores[campo] = $(campo).value; });
+  /** Copia de los campos tal cual, para guardarla en el navegador. */
+  function valoresBusqueda() {
+    const valores = {};
+    CAMPOS.forEach((campo) => { valores[campo] = valorDe(campo); });
     return valores;
   }
 
-  /** Rellena el formulario con valores guardados. */
-  function rellenarFormulario(valores) {
-    CAMPOS.forEach((campo) => { $(campo).value = typeof valores[campo] === 'string' ? valores[campo] : ''; });
-    if (!$('adultos').value) $('adultos').value = '2';
-    if (!$('habitaciones').value) $('habitaciones').value = '1';
-    $('soloida').checked = Boolean(valores.soloida);
+  /** Rellena los campos con valores guardados. */
+  function rellenarBusqueda(valores) {
+    CAMPOS.forEach((campo) => ponerValor(campo, typeof valores[campo] === 'string' ? valores[campo] : ''));
+    if (!valorDe('adultos')) ponerValor('adultos', '2');
+    if (!valorDe('habitaciones')) ponerValor('habitaciones', '1');
   }
 
-  /** Fechas de partida para un viaje nuevo: ida en 14 días, vuelta en 21. */
+  /** Fechas de partida para una búsqueda nueva: entrada en 14 días, salida en 21. */
   function fechasPorDefecto() {
-    $('ida').value = aISO(sumarDias(hoy(), 14));
-    $('vuelta').value = aISO(sumarDias(hoy(), 21));
+    ponerValor('entrada', aISO(sumarDias(hoy(), 14)));
+    ponerValor('salida', aISO(sumarDias(hoy(), 21)));
   }
 
-  /** Carga el último viaje guardado o prepara uno nuevo. */
-  function cargarViajeGuardado() {
-    const guardado = leerLocal(ALMACEN.viaje);
-    if (guardado) rellenarFormulario(guardado);
+  /** Carga la última búsqueda guardada o prepara una nueva. */
+  function cargarBusquedaGuardada() {
+    const guardada = leerLocal(ALMACEN.busqueda);
+    if (guardada && typeof guardada.destino === 'string') rellenarBusqueda(guardada);
     else fechasPorDefecto();
   }
 
-  /** Rellena la lista de sugerencias de aeropuertos. */
+  /** Rellena la lista de sugerencias de destinos (sin repetir ciudades). */
   function cargarSugerencias() {
-    const lista = $('aeropuertos');
-    AEROPUERTOS.forEach(([codigo, ciudad]) => {
+    const lista = $('destinos');
+    [...new Set(AEROPUERTOS.map(([, ciudad]) => ciudad))].forEach((ciudad) => {
       const opcion = document.createElement('option');
-      opcion.value = `${codigo} · ${ciudad}`;
+      opcion.value = ciudad;
       lista.appendChild(opcion);
     });
   }
 
   /**
-   * Se ejecuta en cada cambio del formulario: guarda, valida y actualiza
-   * lo que depende del viaje en todas las pantallas.
+   * Se ejecuta al escribir en cualquier campo: copia el valor a las demás
+   * pantallas, guarda y actualiza lo que depende de la búsqueda.
+   * @param {Event} [evento]
    */
-  function alCambiarViaje() {
-    const v = leerViaje();
-    guardarLocal(ALMACEN.viaje, valoresFormulario());
-    $('aviso').textContent = avisosViaje(v);
-    $('campo-vuelta').classList.toggle('oculto', v.soloIda);
-    $('vuelta').disabled = v.soloIda;
-    pintarResumenViaje(v);
-    pintarProveedoresMas(v);
-    if (vistaActual === 'alojamiento') pintarAlojamiento();
+  function alCambiarBusqueda(evento) {
+    const origen = evento && evento.target;
+    if (origen && origen.dataset && origen.dataset.campo) {
+      camposDe(origen.dataset.campo).forEach((campo) => { if (campo !== origen) campo.value = origen.value; });
+    }
+    const b = leerBusqueda();
+    guardarLocal(ALMACEN.busqueda, valoresBusqueda());
+    $$('[data-aviso]').forEach((el) => { el.textContent = avisosBusqueda(b); });
+    pintarProveedores(b);
+    if (vistaActual === 'hoteles') pintarHoteles();
     programarFicha();
+  }
+
+  /** Si la entrada pasa a ser posterior a la salida, la salida se pone al día siguiente. */
+  function ajustarSalida() {
+    const entrada = valorDe('entrada');
+    const salida = valorDe('salida');
+    if (entrada && (!salida || salida <= entrada)) {
+      ponerValor('salida', aISO(sumarDias(deISO(entrada), 1)));
+      alCambiarBusqueda();
+    }
   }
 
   /* ===========================================================================
    * 4. Navegación entre pantallas
    * ----------------------------------------------------------------------------
-   * Cada pantalla tiene su propio hash (#viaje, #vuelos…). Así funcionan los
-   * botones Atrás/Adelante y se puede abrir una pantalla con un enlace directo.
+   * Cada pantalla tiene su propio hash (#vuelos, #hoteles, #extras). Así
+   * funcionan Atrás/Adelante y se puede abrir una pantalla con un enlace.
    * ======================================================================== */
 
   let vistaActual = '';
 
-  /** Muestra la pantalla indicada en la URL (o Viaje si no hay ninguna). */
+  /** Muestra la pantalla indicada en la URL (o Vuelos si no hay ninguna). */
   function mostrarVista() {
     const pedida = location.hash.slice(1);
-    const vista = VISTAS.includes(pedida) ? pedida : 'viaje';
+    const vista = VISTAS.includes(pedida) ? pedida : VISTA_INICIAL;
 
     $$('section.vista').forEach((seccion) => { seccion.hidden = seccion.dataset.vista !== vista; });
     $$('.pestanas a').forEach((enlace) => {
@@ -347,102 +358,86 @@
     if (vistaActual && vista !== vistaActual) window.scrollTo(0, 0);
     vistaActual = vista;
 
-    // El mapa de alojamientos solo se carga cuando se va a ver.
-    if (vista === 'alojamiento') pintarAlojamiento();
+    // El mapa de hoteles solo se carga cuando se va a ver.
+    if (vista === 'hoteles') pintarHoteles();
   }
 
-  /** Tarjeta con el resumen del viaje (cabecera de Vuelos, Alojamiento y Más). */
-  function pintarResumenViaje(v) {
-    const ruta = v.destino.ciudad ? `${v.origen.ciudad || '¿Origen?'} → ${v.destino.ciudad}` : 'Aún sin destino';
-    const fechas = v.ida
-      ? fechaCorta(v.ida) + (v.vuelta ? ` – ${fechaCorta(v.vuelta)}` : ' · solo ida')
-      : 'sin fechas';
-    const detalle = `${fechas} · ${textoViajeros(v)} · ${v.habitaciones} hab.`;
-    $$('[data-chip="ruta"]').forEach((el) => { el.textContent = ruta; });
-    $$('[data-chip="datos"]').forEach((el) => { el.textContent = detalle; });
-  }
-
-  /** Fecha de hoy en la cabecera («miércoles, 10 de diciembre»). */
+  /** Fecha de hoy en la cabecera («jueves, 10 de diciembre»). */
   function pintarFechaHoy() {
     $('hoy').textContent = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
   }
 
   /* ===========================================================================
-   * 5. Pantalla Alojamiento
+   * 5. Pantalla Hoteles
    * ----------------------------------------------------------------------------
    * Mapa de Stay22 (hoteles y apartamentos con precio) dentro de la página,
    * más un enlace a Booking con la misma búsqueda.
    * Documentación del mapa: https://dev.stay22.com/docs/maps/parameters
    * ======================================================================== */
 
-  let urlMapaCargado = '';
-
   /** Búsqueda de Booking con destino, fechas, adultos, edades y habitaciones. */
-  function enlaceBooking(v) {
+  function enlaceBooking(b) {
     const q = new URLSearchParams({
-      ss: v.destino.ciudad,
-      group_adults: String(v.adultos),
-      group_children: String(v.edadesNinos.length),
-      no_rooms: String(v.habitaciones)
+      ss: b.destino,
+      group_adults: String(b.adultos),
+      group_children: String(b.edadesNinos.length),
+      no_rooms: String(b.habitaciones)
     });
-    v.edadesNinos.forEach((edad) => q.append('age', String(edad)));
-    if (v.ida && v.vuelta) { q.set('checkin', v.ida); q.set('checkout', v.vuelta); }
+    b.edadesNinos.forEach((edad) => q.append('age', String(edad)));
+    if (b.entrada && b.salida) { q.set('checkin', b.entrada); q.set('checkout', b.salida); }
     return `https://www.booking.com/searchresults.es.html?${q}`;
   }
 
   /**
    * URL del mapa de Stay22. Usa coordenadas si se conocen (más precisas);
-   * si no, la dirección escrita.
-   * @param {Viaje} v
+   * si no, el destino escrito.
+   * @param {Busqueda} b
    * @param {?{latitude: number, longitude: number, name: string}} geo
    */
-  function enlaceMapaStay22(v, geo) {
-    const q = new URLSearchParams({ aid: STAY22_AID, campaign: STAY22_CAMPANA, adults: String(v.adultos) });
+  function enlaceMapaStay22(b, geo) {
+    const q = new URLSearchParams({ aid: STAY22_AID, campaign: STAY22_CAMPANA, adults: String(b.adultos) });
     if (geo) {
       q.set('lat', String(geo.latitude));
       q.set('lng', String(geo.longitude));
       q.set('venue', geo.name);
     } else {
-      q.set('address', v.destino.ciudad);
+      q.set('address', b.destino);
     }
-    if (v.edadesNinos.length) q.set('children', String(v.edadesNinos.length));
-    if (v.ida) q.set('checkin', v.ida);
-    if (v.ida && v.vuelta) q.set('checkout', v.vuelta);
+    if (b.edadesNinos.length) q.set('children', String(b.edadesNinos.length));
+    if (b.entrada) q.set('checkin', b.entrada);
+    if (b.entrada && b.salida) q.set('checkout', b.salida);
     return `https://www.stay22.com/embed/gm?${q}`;
   }
 
-  /** Prepara el mapa y el botón de Booking para el viaje actual. */
-  function pintarAlojamiento() {
-    const v = leerViaje();
-    const marco = $('mapa-hoteles');
+  /** Prepara el mapa y el botón de Booking para la búsqueda actual. */
+  function pintarHoteles() {
+    const b = leerBusqueda();
+    const hayDestino = Boolean(b.destino);
     const botonBooking = $('comparar-booking');
-    const hayDestino = Boolean(v.destino.ciudad);
 
-    botonBooking.href = enlaceBooking(v);
+    botonBooking.href = enlaceBooking(b);
     botonBooking.hidden = !hayDestino;
     $('hoteles-vacio').hidden = hayDestino;
     $('caja-hoteles').hidden = !hayDestino;
     if (!hayDestino) return;
 
-    geocodificar(v.destino.ciudad)
+    geocodificar(b.destino)
       .catch(() => null)
       .then((geo) => {
-        const url = enlaceMapaStay22(v, geo);
-        // Solo se recarga el mapa si ha cambiado algo del viaje.
-        if (url !== urlMapaCargado) { urlMapaCargado = url; marco.src = url; }
+        // cargarMarco solo recarga el mapa si ha cambiado algo de la búsqueda.
+        cargarMarco('mapa-hoteles', enlaceMapaStay22(b, geo));
       });
   }
 
   /* ===========================================================================
-   * 6. Pantalla Más
+   * 6. Pantalla Extras: proveedores
    * ======================================================================== */
 
   /** Tarjetas de los proveedores de trenes, excursiones y entradas. */
-  function pintarProveedoresMas(v) {
-    const contenedor = $('mas-lista');
+  function pintarProveedores(b) {
     const fragmento = document.createDocumentFragment();
 
-    PROVEEDORES_MAS.forEach((grupo) => {
+    PROVEEDORES_EXTRAS.forEach((grupo) => {
       const bloque = document.createElement('div');
       bloque.className = 'bloque-mas';
 
@@ -455,8 +450,8 @@
       lista.className = 'lista';
 
       grupo.proveedores.forEach((p) => {
-        const usaDestino = p.conDestino && Boolean(v.destino.ciudad);
-        const tarjeta = enlaceExterno(usaDestino ? p.enlace(v) : p.inicio);
+        const usaDestino = p.conDestino && Boolean(b.destino);
+        const tarjeta = enlaceExterno(usaDestino ? p.enlace(b) : p.inicio);
         tarjeta.className = 'prov';
         tarjeta.setAttribute('aria-label', `${p.nombre} (se abre en otra pestaña)`);
         tarjeta.innerHTML =
@@ -473,11 +468,11 @@
       fragmento.appendChild(bloque);
     });
 
-    contenedor.replaceChildren(fragmento);
+    $('extras-lista').replaceChildren(fragmento);
   }
 
   /* ===========================================================================
-   * 7. Ficha del destino
+   * 7. Pantalla Extras: ficha del destino
    * ----------------------------------------------------------------------------
    * Servicios públicos y gratuitos, sin clave:
    *   - Open-Meteo: ubicación (geocodificación), previsión e histórico del tiempo.
@@ -512,26 +507,6 @@
     const lugar = datos && datos.results && datos.results[0] ? datos.results[0] : null;
     cacheGeo.set(clave, lugar);
     return lugar;
-  }
-
-  /** Distancia en línea recta entre dos puntos (fórmula del haversine), en km. */
-  function distanciaKm(a, b) {
-    const rad = Math.PI / 180;
-    const dLat = (b.latitude - a.latitude) * rad;
-    const dLon = (b.longitude - a.longitude) * rad;
-    const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.latitude * rad) * Math.cos(b.latitude * rad) * Math.sin(dLon / 2) ** 2;
-    return 6371 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
-  }
-
-  /**
-   * Duración aproximada de un vuelo directo: 800 km/h de crucero más
-   * media hora de despegue y aterrizaje. Redondeada a 10 minutos.
-   * @returns {?{horas: number, minutos: number}} null si es mejor ir por tierra.
-   */
-  function duracionVuelo(km) {
-    if (km <= 150) return null;
-    const totalMin = Math.round((km / 800 + 0.5) * 6) * 10;
-    return { horas: Math.floor(totalMin / 60), minutos: totalMin % 60 };
   }
 
   /** Diferencia horaria del destino respecto al dispositivo, en horas (admite medias). */
@@ -573,28 +548,24 @@
     temporizadorFicha = setTimeout(cargarFicha, RETARDO_FICHA_MS);
   }
 
-  /** Busca el destino (y el origen, para la distancia) y pinta la ficha. */
+  /** Busca el destino y pinta la ficha. */
   async function cargarFicha() {
-    const v = leerViaje();
+    const b = leerBusqueda();
     const turno = ++turnoFicha;
     const estado = $('ficha-estado');
 
-    if (!v.destino.ciudad) {
+    if (!b.destino) {
       $('ficha').hidden = true;
       estado.hidden = false;
       estado.textContent = 'Escribe un destino para ver su ficha.';
       return;
     }
     estado.hidden = false;
-    estado.textContent = `Cargando la ficha de ${v.destino.ciudad}…`;
+    estado.textContent = `Cargando la ficha de ${b.destino}…`;
 
     let destino;
-    let origen = null;
     try {
-      [destino, origen] = await Promise.all([
-        geocodificar(v.destino.ciudad),
-        geocodificar(v.origen.ciudad).catch(() => null)
-      ]);
+      destino = await geocodificar(b.destino);
     } catch (e) {
       if (turno !== turnoFicha) return;
       $('ficha').hidden = true;
@@ -604,14 +575,14 @@
     if (turno !== turnoFicha) return;
     if (!destino) {
       $('ficha').hidden = true;
-      estado.textContent = `No encuentro «${v.destino.ciudad}». Prueba con el nombre de la ciudad.`;
+      estado.textContent = `No encuentro «${b.destino}». Prueba con el nombre de la ciudad.`;
       return;
     }
-    pintarFicha(v, destino, origen, turno);
+    pintarFicha(b, destino, turno);
   }
 
   /** Pinta los datos del destino y lanza las peticiones de cada bloque. */
-  function pintarFicha(v, destino, origen, turno) {
+  function pintarFicha(b, destino, turno) {
     $('ficha-estado').hidden = true;
     $('ficha').hidden = false;
     $('ficha-titulo').textContent = destino.name +
@@ -628,15 +599,8 @@
       datos.appendChild(crearDato('Hora local', hora, nota));
     }
 
-    const n = noches(v);
-    if (n > 0) datos.appendChild(crearDato('Duración', `${n} ${n === 1 ? 'noche' : 'noches'}`, `${fechaLarga(v.ida)} – ${fechaLarga(v.vuelta)}`));
-
-    if (origen && origen.latitude !== undefined) {
-      const km = distanciaKm(origen, destino);
-      const vuelo = duracionVuelo(km);
-      const nota = vuelo ? `Vuelo directo aprox. ${vuelo.horas} h${vuelo.minutos ? ` ${vuelo.minutos} min` : ''}` : 'Mejor por tierra';
-      datos.appendChild(crearDato('Distancia', `${Math.round(km).toLocaleString('es-ES')} km`, nota));
-    }
+    const n = noches(b);
+    if (n > 0) datos.appendChild(crearDato('Duración', `${n} ${n === 1 ? 'noche' : 'noches'}`, `${fechaLarga(b.entrada)} – ${fechaLarga(b.salida)}`));
 
     const pais = (destino.country_code || '').toUpperCase();
     const moneda = PAISES_EURO.has(pais) ? 'EUR' : MONEDA_POR_PAIS[pais];
@@ -646,10 +610,10 @@
       if (moneda !== 'EUR') cargarCambio(moneda, caja.querySelector('small'), turno);
     }
 
-    cargarTiempo(v, destino, turno);
-    cargarFestivos(v, pais, turno);
+    cargarTiempo(b, destino, turno);
+    cargarFestivos(b, pais, turno);
     pintarMapaDestino(destino);
-    pintarEnlacesDestino(v, destino);
+    pintarEnlacesDestino(b, destino);
   }
 
   /** Cambio del euro a la moneda del destino (Frankfurter, con respaldo v1). */
@@ -673,17 +637,17 @@
    *   - si empieza en menos de 15 días, previsión de Open-Meteo;
    *   - si no, el tiempo real de esas mismas fechas el año anterior.
    */
-  async function cargarTiempo(v, destino, turno) {
+  async function cargarTiempo(b, destino, turno) {
     const contenedor = $('tiempo');
     const titulo = $('tiempo-titulo');
-    if (!v.ida) {
+    if (!b.entrada) {
       titulo.textContent = 'Tiempo';
-      mensajeEstado(contenedor, 'Pon la fecha de ida para ver el tiempo.');
+      mensajeEstado(contenedor, 'Pon las fechas para ver el tiempo.');
       return;
     }
 
-    const ida = deISO(v.ida);
-    let fin = v.vuelta ? deISO(v.vuelta) : sumarDias(ida, 6);
+    const ida = deISO(b.entrada);
+    let fin = b.salida ? deISO(b.salida) : sumarDias(ida, 6);
     if (diasEntre(ida, fin) > 13) fin = sumarDias(ida, 13);
 
     const esPrevision = diasEntre(hoy(), ida) >= 0 && diasEntre(hoy(), fin) <= 15;
@@ -753,14 +717,14 @@
   }
 
   /** Festivos nacionales del país de destino que caen dentro del viaje. */
-  async function cargarFestivos(v, pais, turno) {
+  async function cargarFestivos(b, pais, turno) {
     const lista = $('festivos');
-    if (!pais || !v.ida) {
+    if (!pais || !b.entrada) {
       mensajeEstado(lista, 'Pon las fechas para ver los festivos.', 'li');
       return;
     }
-    const desde = v.ida;
-    const hasta = v.vuelta || v.ida;
+    const desde = b.entrada;
+    const hasta = b.salida || b.entrada;
     const anios = [...new Set([desde.slice(0, 4), hasta.slice(0, 4)])];
 
     // Servicio principal y, si falla, su versión nueva como respaldo.
@@ -810,13 +774,13 @@
       destino.longitude - margen * 1.6, destino.latitude - margen,
       destino.longitude + margen * 1.6, destino.latitude + margen
     ].join('%2C');
-    $('mapa').src = `https://www.openstreetmap.org/export/embed.html?bbox=${caja}&layer=mapnik&marker=${destino.latitude}%2C${destino.longitude}`;
+    cargarMarco('mapa', `https://www.openstreetmap.org/export/embed.html?bbox=${caja}&layer=mapnik&marker=${destino.latitude}%2C${destino.longitude}`);
   }
 
   /** Enlaces útiles del destino: Exteriores, Wikiviajes y Google Maps. */
-  function pintarEnlacesDestino(v, destino) {
+  function pintarEnlacesDestino(b, destino) {
     const enlaces = [
-      ['Recomendaciones de viaje (Exteriores)', enlaceGoogle(`recomendaciones de viaje ${destino.country || v.destino.ciudad} site:exteriores.gob.es`)],
+      ['Recomendaciones de viaje (Exteriores)', enlaceGoogle(`recomendaciones de viaje ${destino.country || b.destino} site:exteriores.gob.es`)],
       ['Guía Wikiviajes', `https://es.wikivoyage.org/w/index.php?search=${enc(destino.name)}`],
       ['Ver en Google Maps', `https://www.google.com/maps/search/?api=1&query=${destino.latitude}%2C${destino.longitude}`]
     ];
@@ -833,33 +797,6 @@
    * 8. Arranque y eventos
    * ======================================================================== */
 
-  /** Vacía el formulario para empezar otro viaje. */
-  function nuevoViaje() {
-    rellenarFormulario({ adultos: '2', habitaciones: '1' });
-    fechasPorDefecto();
-    alCambiarViaje();
-    if (location.hash !== '#viaje') location.hash = '#viaje';
-    $('origen').focus();
-  }
-
-  /** Intercambia origen y destino. */
-  function intercambiarRuta() {
-    const origen = $('origen').value;
-    $('origen').value = $('destino').value;
-    $('destino').value = origen;
-    alCambiarViaje();
-  }
-
-  /** Si la ida pasa a ser posterior a la vuelta, la vuelta se iguala a la ida. */
-  function ajustarVuelta() {
-    const ida = $('ida').value;
-    const vuelta = $('vuelta').value;
-    if (ida && vuelta && vuelta < ida) {
-      $('vuelta').value = ida;
-      alCambiarViaje();
-    }
-  }
-
   /** Aviso de cookies de terceros (Travelpayouts y Stay22); se muestra una vez. */
   function iniciarAvisoCookies() {
     if (!leerLocal(ALMACEN.cookies)) $('cookies').hidden = false;
@@ -871,18 +808,17 @@
 
   function iniciar() {
     cargarSugerencias();
-    cargarViajeGuardado();
+    cargarBusquedaGuardada();
     pintarFechaHoy();
     mostrarVista();
-    alCambiarViaje();
-    cargarFicha();
+    alCambiarBusqueda();
     iniciarAvisoCookies();
 
-    $('form').addEventListener('input', alCambiarViaje);
-    $('form').addEventListener('submit', (e) => e.preventDefault());
-    $('ida').addEventListener('change', ajustarVuelta);
-    $('cambiar').addEventListener('click', intercambiarRuta);
-    $('limpiar').addEventListener('click', nuevoViaje);
+    ['form-hoteles', 'form-extras'].forEach((id) => {
+      $(id).addEventListener('input', alCambiarBusqueda);
+      $(id).addEventListener('submit', (e) => e.preventDefault());
+    });
+    camposDe('entrada').forEach((campo) => campo.addEventListener('change', ajustarSalida));
     window.addEventListener('hashchange', mostrarVista);
   }
 
