@@ -1,51 +1,38 @@
 # Buscador de viajes
 
-Rellenas el viaje una vez y la web abre cada buscador ya con esos datos (vuelos, alojamiento, trenes y buses, coches, traslados, excursiones y cruceros). También enseña la ficha del destino, hace el presupuesto con tu margen y guarda los viajes.
+Mi buscador de viajes personal: vuelos y alojamiento con precios **dentro de la página**, ficha del destino y accesos directos a trenes, excursiones y entradas.
 
 Web: https://jfolivarl.github.io/buscador-de-viajes/
 
 ## Pantallas
-- Cabecera como Mi espacio: logo, «Nuevo viaje», «Guardar» y botones Viaje · Buscar · Precio · Guardados.
-- **Viaje**: el formulario y la ficha del destino.
-- **Buscar**: el viaje arriba con «Editar», las pestañas y las webs.
-- **Precio**: presupuesto con margen y «Copiar para el cliente».
-- **Guardados**: tus viajes; tocar uno lo abre.
-- Cada pantalla tiene su enlace (#viaje, #buscar, #presupuesto, #guardados, #vuelos…).
-
-## Cómo funciona
-- No busca precios por su cuenta: monta el enlace de cada web (Google Flights, Skyscanner, Kayak, Booking, Airbnb…) con tus datos y lo abre en otra pestaña.
-- Cada tarjeta dice qué lleva:
-  - **Con tus datos**: abre la búsqueda hecha.
-  - **Con destino**: lleva el destino; las fechas se eligen allí.
-  - **Web**: abre la página del proveedor.
-- El último viaje se guarda solo en el navegador (nada sale del móvil).
-- **Copiar resumen** copia el viaje en texto para pegarlo en un correo o WhatsApp.
-- Para vuelos conviene el código del aeropuerto (MAD, BCN…). La lista sugiere los más usados.
+- **Viaje**: origen, destino, fechas, adultos, edades de los niños y habitaciones (se guarda solo en el navegador). Debajo, la ficha del destino.
+- **Vuelos**: buscador y resultados con precios de Travelpayouts (White Label, widget 25626). Al elegir un vuelo se abre la web donde se compra.
+- **Alojamiento**: mapa de Stay22 con hoteles y apartamentos y su precio, con el destino, las fechas y los viajeros del viaje (AID `jfolivarl`). Botón «Comparar en Booking» con la búsqueda hecha.
+- **Más**: Renfe y RailClick (trenes), Civitatis y GetYourGuide (excursiones) y Ticketmaster (conciertos y entradas). Se abren en otra pestaña con el destino cuando la web lo permite.
 
 ## Ficha del destino (gratis, sin claves)
-- Hora local y diferencia horaria, noches, distancia y tiempo de vuelo aproximado, moneda y cambio del día.
-- Tiempo: previsión si el viaje es en menos de 15 días; si no, el tiempo de esas fechas el año anterior.
-- Festivos durante el viaje, mapa y enlaces a Exteriores, Wikiviajes y Google Maps.
-- Servicios: Open-Meteo (lugar y tiempo), Frankfurter (cambio), Nager.Date (festivos) y OpenStreetMap (mapa). Si alguno falla, la web lo dice y sigue funcionando.
+- Hora local, noches, distancia y tiempo de vuelo aproximado, moneda y cambio del día.
+- Tiempo: previsión si el viaje es en menos de 15 días; si no, el de esas fechas el año anterior.
+- Festivos durante el viaje y mapa.
+- Servicios: Open-Meteo, Frankfurter, Nager.Date y OpenStreetMap.
 
-## Presupuesto y viajes guardados
-- Apunta el coste de cada parte y el margen; calcula precio al cliente y por persona. «Copiar para el cliente» no enseña costes ni margen.
-- «Guardar» guarda el viaje y su presupuesto con el nombre del cliente. Tocar uno lo abre; la papelera pide dos toques.
-- «Compartir enlace» crea un enlace con el viaje ya rellenado.
+## Códigos de terceros (en `index.html`)
+- Travelpayouts Drive (verificación de la web): `tp-em.com/NjEzOTEw.js`
+- Travelpayouts White Label (vuelos): script `tpwdgt.com/wl_web/main.js?wl_id=25626` y las cajas `tpwl-search` y `tpwl-tickets`.
+- Stay22 (alojamiento): el mapa se monta en `main.js` con el AID `jfolivarl`.
 
 ## Archivos (todos en la raíz)
 | Archivo | Qué es |
 |---|---|
 | `index.html` | La página |
-| `style.css` | Estilos (siempre modo oscuro) |
-| `main.js` | Lógica: aeropuertos, buscadores y enlaces |
+| `style.css` | Estilos (siempre modo oscuro, escala hasta TV 4K) |
+| `main.js` | Pantallas, formulario, mapa de alojamiento, accesos y ficha del destino |
 | `manifest.webmanifest` | Para instalarla como app |
-| `icon-192.png`, `icon-512.png`, `icon-maskable.png`, `apple-touch-icon.png` | Iconos (logo Buscador de viajes) |
-| `paso-*.webp` | Imágenes de los 3 pasos (Viaje, Buscar, Precio) |
-| `vuelos.webp`, `alojamiento.webp`, `trenes.webp`, `coches.webp`, `traslados.webp`, `excursiones.webp`, `cruceros.webp` | Imagen de cada pestaña de Buscar |
+| `icon-192.png`, `icon-512.png`, `icon-maskable.png`, `apple-touch-icon.png` | Iconos con el logo |
+| `paso-viaje.webp`, `vuelos.webp`, `alojamiento.webp`, `excursiones.webp` | Imágenes de las pantallas |
 
 ## Cómo actualizar
-- **Añadir o quitar un buscador**: en `main.js`, bloque `BUSCADORES`. Cada uno tiene nombre (`n`), descripción (`d`), `modo` (`todo`, `dest` o `web`) y la función que monta el enlace (`url`).
-- **Añadir un aeropuerto a la lista**: en `main.js`, bloque `AEROPUERTOS`, con `['CÓDIGO', 'Ciudad']`.
-- **Textos de la página**: en `index.html`.
+- **Añadir o quitar un acceso de «Más»**: en `main.js`, bloque `MAS`.
+- **Añadir un aeropuerto a la lista**: en `main.js`, bloque `AEROPUERTOS`.
+- **Cambiar colores del buscador de vuelos**: en Travelpayouts › Etiqueta blanca › WL Web.
 - Subir: **Add file › Upload files**, elegir los archivos cambiados, commit y esperar el tic verde en Actions.
