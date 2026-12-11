@@ -236,6 +236,7 @@ h4.sub::before { content: ""; flex: none; width: .5rem; height: .5rem; border-ra
 .cookies p { flex: 1 1 16rem; font-size: .9rem; }
 .cookies[hidden], .cta[hidden] { display: none; }
 .pie { padding: 1.4rem 0 calc(1.4rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; }
+.pie p + p { margin-top: .5rem; }
 
 /* 10. Interacción con ratón (solo en dispositivos que lo tienen) =========== */
 @media (hover: hover) {
