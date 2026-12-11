@@ -13,17 +13,19 @@ directos a los proveedores que uso a diario.
 
 | Pantalla | Contenido | Origen de los datos |
 |---|---|---|
-| **Viaje** | Origen, destino, fechas, adultos, edades de los niños y habitaciones. Ficha del destino: hora local, duración, distancia y tiempo de vuelo aproximado, moneda y cambio del día, tiempo, festivos y mapa. | Open-Meteo, Frankfurter (BCE), Nager.Date, OpenStreetMap |
 | **Vuelos** | Buscador y resultados con precios de aerolíneas y agencias, dentro de la página. La compra se completa en la web del vendedor. | Travelpayouts · White Label (widget 25626) |
-| **Alojamiento** | Mapa con hoteles y apartamentos y su precio para el destino, las fechas y los viajeros del viaje. Botón «Comparar en Booking» con la misma búsqueda. | Stay22 (AID `jfolivarl`), Booking |
-| **Más** | Trenes (Renfe, RailClick), excursiones (Civitatis, GetYourGuide) y entradas (Ticketmaster). Se abren con el destino cuando la web lo permite. | Webs de cada proveedor |
+| **Hoteles** | Destino, fechas, adultos, edades de los niños y habitaciones. Mapa con hoteles y apartamentos y su precio, y botón «Comparar en Booking» con la misma búsqueda. | Stay22 (AID `jfolivarl`), Booking |
+| **Extras** | Ficha del destino: hora local, duración, moneda y cambio del día, tiempo, festivos y mapa. Accesos a trenes (Renfe, RailClick), excursiones (Civitatis, GetYourGuide) y entradas (Ticketmaster). | Open-Meteo, Frankfurter (BCE), Nager.Date, OpenStreetMap y webs de cada proveedor |
 
-Cada pantalla tiene su propia dirección (`#viaje`, `#vuelos`, `#alojamiento`, `#mas`):
+Hoteles y Extras comparten destino y fechas: lo que se escribe en una pantalla
+aparece en la otra. Vuelos tiene su propio formulario, el de Travelpayouts.
+
+Cada pantalla tiene su propia dirección (`#vuelos`, `#hoteles`, `#extras`):
 funcionan los botones Atrás y Adelante y se puede abrir una pantalla directamente.
 
 ## Privacidad y datos
 
-- Los datos del viaje se guardan **solo en el navegador** (`localStorage`). No hay
+- La búsqueda se guarda **solo en el navegador** (`localStorage`). No hay
   servidor propio ni base de datos.
 - A los servicios externos solo se envía lo necesario para la consulta: destino,
   fechas y número de viajeros. Nunca nombres ni datos de contacto.
@@ -51,17 +53,17 @@ funcionan los botones Atrás y Adelante y se puede abrir una pantalla directamen
 |---|---|
 | `index.html` | Estructura de las pantallas y códigos de Travelpayouts |
 | `style.css` | Estilos, ordenados por secciones con índice al principio |
-| `main.js` | Lógica, documentada por secciones (formulario, pantallas, alojamiento, proveedores, ficha del destino) |
+| `main.js` | Lógica, documentada por secciones (búsqueda compartida, pantallas, hoteles, proveedores, ficha del destino) |
 | `manifest.webmanifest` | Datos para instalarla como app |
 | `icon-192.png`, `icon-512.png`, `icon-maskable.png`, `apple-touch-icon.png` | Iconos con el logo |
-| `paso-viaje.webp`, `vuelos.webp`, `alojamiento.webp`, `excursiones.webp` | Ilustraciones de las pantallas |
+| `vuelos.webp`, `alojamiento.webp`, `excursiones.webp` | Ilustraciones de las pantallas |
 
 ## Mantenimiento
 
 | Para… | Dónde |
 |---|---|
-| Añadir o quitar un proveedor de «Más» | `main.js` → `PROVEEDORES_MAS` |
-| Añadir un aeropuerto a las sugerencias | `main.js` → `AEROPUERTOS` |
+| Añadir o quitar un proveedor de Extras | `main.js` → `PROVEEDORES_EXTRAS` |
+| Añadir un destino a las sugerencias | `main.js` → `AEROPUERTOS` |
 | Añadir la moneda de un país | `main.js` → `MONEDA_POR_PAIS` |
 | Cambiar colores o tipografía del buscador de vuelos | Travelpayouts → Etiqueta blanca → WL Web |
 | Cambiar el afiliado de Stay22 | `main.js` → `STAY22_AID` |

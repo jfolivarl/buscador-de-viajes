@@ -5,8 +5,9 @@
   dentro de la página, ficha del destino y accesos a proveedores.
 
   Estructura
-    - Cabecera con las cuatro pantallas: Viaje, Vuelos, Alojamiento y Más.
-    - Cada pantalla es una <section class="vista"> con su hash (#viaje, …).
+    - Cabecera con las tres pantallas: Vuelos, Hoteles y Extras.
+    - Cada pantalla es una <section class="vista"> con su hash (#vuelos, …).
+    - Hoteles y Extras comparten destino y fechas (campos con data-campo).
     - La lógica está en main.js y los estilos en style.css.
 
   Publicada en https://jfolivarl.github.io/buscador-de-viajes/
@@ -16,11 +17,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Buscador de viajes · J. F. Olivar</title>
-  <meta name="description" content="Mi buscador de viajes: vuelos y alojamiento con precios en la misma página, ficha del destino y accesos a trenes, excursiones y entradas.">
+  <meta name="description" content="Buscador de viajes de agente: vuelos y hoteles con precios en la misma página, y extras del destino: ficha práctica, trenes, excursiones y entradas.">
   <meta name="author" content="Juan Felipe Olivar Londoño">
 
-  <!-- Siempre en modo oscuro, tenga el dispositivo el modo que tenga -->
-  <meta name="color-scheme" content="dark">
+  <!-- Siempre en modo oscuro, tenga el dispositivo el modo que tenga.
+       «only dark» impide que el navegador la oscurezca o aclare por su cuenta;
+       darkreader-lock hace lo mismo con extensiones de modo oscuro. -->
+  <meta name="color-scheme" content="only dark">
+  <meta name="darkreader-lock">
   <meta name="theme-color" content="#0b1722">
 
   <!-- Vista previa al compartir el enlace -->
@@ -76,104 +80,44 @@
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <symbol id="i-casa" viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5M6.5 10v9h11v-9M10 19v-5h4v5"/></symbol>
   <symbol id="i-avion" viewBox="0 0 24 24"><path d="M21 15.5v-1.8l-8-5V4.5a1.5 1.5 0 0 0-3 0v4.2l-8 5v1.8l8-2.4v4.4l-2 1.5V21l3.5-1 3.5 1v-2l-2-1.5v-4.4z"/></symbol>
   <symbol id="i-cama" viewBox="0 0 24 24"><path d="M3 6v13M3 15h18v4M21 15v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="11" r="2"/></symbol>
-  <symbol id="i-intercambio" viewBox="0 0 24 24"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></symbol>
   <symbol id="i-flecha" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></symbol>
-  <symbol id="i-mas" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
-  <symbol id="i-editar" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></symbol>
-  <symbol id="i-adelante" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol>
   <symbol id="i-trenes" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="14" rx="3"/><path d="M6 11h12M9 21l1.5-4M15 21l-1.5-4"/><circle cx="9.5" cy="14" r=".6"/><circle cx="14.5" cy="14" r=".6"/></symbol>
   <symbol id="i-excursiones" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></symbol>
+  <symbol id="i-extras" viewBox="0 0 24 24"><path d="M12 3.5l2.4 5 5.4.6-4 3.7 1.1 5.4L12 15.5l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z"/></symbol>
   <symbol id="i-entradas" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 0 0 4v0a2 2 0 0 1 0 4v2h18v-2a2 2 0 0 1 0-4 2 2 0 0 0 0-4V6H3z"/><path d="M14 6v12" stroke-dasharray="2 2"/></symbol>
-  <symbol id="i-puntos" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></symbol>
 </svg>
 
 <a class="skip" href="#vista">Saltar al contenido</a>
 
-<!-- Cabecera: logo, acción rápida y botones de las cuatro pantallas -->
+<!-- Cabecera: logo, fecha y botones de las tres pantallas -->
 <header class="top">
   <svg class="deco" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><circle cx="100" cy="100" r="95"/><circle cx="100" cy="100" r="75"/><circle cx="100" cy="100" r="55"/><circle cx="100" cy="100" r="35"/><circle cx="100" cy="100" r="15"/></svg>
   <div class="wrap">
     <div class="brand">
-      <a href="#viaje" class="logo" aria-label="Buscador de viajes, ir a Viaje"><svg class="logo-svg" viewBox="60 60 1120 1134" width="60" height="60" aria-hidden="true" focusable="false"><defs><mask id="logo-m" maskUnits="userSpaceOnUse" x="0" y="0" width="1254" height="1254"><rect width="1254" height="1254" fill="#fff"/><rect x="525" y="60" width="200" height="190" fill="#000"/><circle cx="155" cy="627" r="52" fill="#000"/><circle cx="1083" cy="627" r="52" fill="#000"/><circle cx="615" cy="1090" r="52" fill="#000"/></mask></defs><circle cx="619" cy="627" r="464" fill="none" stroke="#FEBB01" stroke-width="24" mask="url(#logo-m)"/><g fill="#FEBB01"><circle cx="155" cy="627" r="38"/><circle cx="1083" cy="627" r="38"/><circle cx="615" cy="1090" r="38"/><path d="M695 238.6H657.7L595.3 144.1V238.6H558V85.4H595.3L657.7 180.3V85.4H695Z"/></g><path d="M780 750 L895 865" stroke="#FEBB01" stroke-width="92" stroke-linecap="round" fill="none"/><circle cx="580" cy="560" r="245" fill="#0f3f7a" stroke="currentColor" stroke-width="42"/><path fill="#FEBB01" fill-rule="evenodd" d="M584 720 L509 600 A95 95 0 1 1 659 600 Z M538 543 a46 46 0 1 0 92 0 a46 46 0 1 0 -92 0 Z"/></svg></a>
+      <a href="#vuelos" class="logo" aria-label="Buscador de viajes, ir a Vuelos"><svg class="logo-svg" viewBox="60 60 1120 1134" width="60" height="60" aria-hidden="true" focusable="false"><defs><mask id="logo-m" maskUnits="userSpaceOnUse" x="0" y="0" width="1254" height="1254"><rect width="1254" height="1254" fill="#fff"/><rect x="525" y="60" width="200" height="190" fill="#000"/><circle cx="155" cy="627" r="52" fill="#000"/><circle cx="1083" cy="627" r="52" fill="#000"/><circle cx="615" cy="1090" r="52" fill="#000"/></mask></defs><circle cx="619" cy="627" r="464" fill="none" stroke="#FEBB01" stroke-width="24" mask="url(#logo-m)"/><g fill="#FEBB01"><circle cx="155" cy="627" r="38"/><circle cx="1083" cy="627" r="38"/><circle cx="615" cy="1090" r="38"/><path d="M695 238.6H657.7L595.3 144.1V238.6H558V85.4H595.3L657.7 180.3V85.4H695Z"/></g><path d="M780 750 L895 865" stroke="#FEBB01" stroke-width="92" stroke-linecap="round" fill="none"/><circle cx="580" cy="560" r="245" fill="#0f3f7a" stroke="currentColor" stroke-width="42"/><path fill="#FEBB01" fill-rule="evenodd" d="M584 720 L509 600 A95 95 0 1 1 659 600 Z M538 543 a46 46 0 1 0 92 0 a46 46 0 1 0 -92 0 Z"/></svg></a>
       <div class="marca">
         <h1>Buscador de viajes</h1>
-        <p>Vuelos y alojamiento en mi página</p>
-        <div class="nbs">
-          <button type="button" class="nbtn" id="limpiar"><svg class="ico" aria-hidden="true"><use href="#i-mas"/></svg><span>Nuevo viaje</span></button>
-        </div>
+        <p>Vuelos, hoteles y extras en una sola página</p>
       </div>
       <p class="fecha" id="hoy"></p>
     </div>
     <nav class="pestanas" aria-label="Secciones">
-      <a href="#viaje" data-vista="viaje"><svg class="ico" aria-hidden="true"><use href="#i-casa"/></svg>Viaje</a>
       <a href="#vuelos" data-vista="vuelos"><svg class="ico" aria-hidden="true"><use href="#i-avion"/></svg>Vuelos</a>
-      <a href="#alojamiento" data-vista="alojamiento"><svg class="ico" aria-hidden="true"><use href="#i-cama"/></svg>Alojamiento</a>
-      <a href="#mas" data-vista="mas"><svg class="ico" aria-hidden="true"><use href="#i-puntos"/></svg>Más</a>
+      <a href="#hoteles" data-vista="hoteles"><svg class="ico" aria-hidden="true"><use href="#i-cama"/></svg>Hoteles</a>
+      <a href="#extras" data-vista="extras"><svg class="ico" aria-hidden="true"><use href="#i-extras"/></svg>Extras</a>
     </nav>
   </div>
 </header>
 
 <main id="vista" tabindex="-1">
 
-<!-- ============ VIAJE: formulario y ficha del destino ============ -->
-<section class="vista wrap" data-vista="viaje" aria-labelledby="t-viaje">
-  <div class="head"><i></i><h2 id="t-viaje">Tu viaje</h2></div>
-  <form id="form" class="tarjeta" autocomplete="off" novalidate>
-    <div class="banner">
-      <img src="paso-viaje.webp" alt="" width="381" height="400" decoding="async">
-      <p><b>Rellena el viaje</b>Origen, destino, fechas y quién viaja. Se guarda solo.</p>
-    </div>
-    <div class="ruta">
-      <label class="campo"><span>Origen</span><input id="origen" name="origen" list="aeropuertos" placeholder="ZAZ · Zaragoza" enterkeyhint="next"></label>
-      <button type="button" id="cambiar" class="btn-ico" aria-label="Intercambiar origen y destino"><svg class="ico" aria-hidden="true"><use href="#i-intercambio"/></svg></button>
-      <label class="campo"><span>Destino</span><input id="destino" name="destino" list="aeropuertos" placeholder="BCN · Barcelona" enterkeyhint="next"></label>
-    </div>
-    <div class="fila fechas">
-      <label class="campo"><span>Ida</span><input id="ida" name="ida" type="date"></label>
-      <label class="campo" id="campo-vuelta"><span>Vuelta</span><input id="vuelta" name="vuelta" type="date"></label>
-      <label class="check"><input id="soloida" name="soloida" type="checkbox"><span>Solo ida</span></label>
-    </div>
-    <div class="fila">
-      <label class="campo corto"><span>Adultos</span><input id="adultos" name="adultos" type="number" min="1" max="9" value="2" inputmode="numeric"></label>
-      <label class="campo"><span>Edades de los niños</span><input id="ninos" name="ninos" placeholder="ej. 5, 8" inputmode="numeric"></label>
-      <label class="campo corto"><span>Habitaciones</span><input id="habitaciones" name="habitaciones" type="number" min="1" max="9" value="1" inputmode="numeric"></label>
-    </div>
-    <p id="aviso" class="aviso" role="status"></p>
-    <a class="cta" href="#vuelos">Ver vuelos<svg class="ico" aria-hidden="true"><use href="#i-adelante"/></svg></a>
-    <div class="acciones">
-      <a class="pill" href="#alojamiento"><svg class="ico" aria-hidden="true"><use href="#i-cama"/></svg>Ver alojamiento</a>
-      <a class="pill" href="#mas"><svg class="ico" aria-hidden="true"><use href="#i-puntos"/></svg>Trenes, excursiones y entradas</a>
-    </div>
-  </form>
-  <datalist id="aeropuertos"></datalist>
-
-  <div class="head"><i></i><h2>Tu destino</h2></div>
-  <p id="ficha-estado" class="vacio">Escribe un destino para ver su ficha.</p>
-  <div id="ficha" class="tarjeta" hidden>
-    <h3 id="ficha-titulo" class="ficha-titulo"></h3>
-    <div class="datos" id="datos"></div>
-    <h4 class="sub" id="tiempo-titulo">Tiempo</h4>
-    <div id="tiempo" class="tiempo"></div>
-    <h4 class="sub">Festivos durante el viaje</h4>
-    <ul id="festivos" class="festivos"></ul>
-    <h4 class="sub">Mapa</h4>
-    <div class="marco-externo mapa"><iframe id="mapa" title="Mapa del destino" loading="lazy" referrerpolicy="no-referrer"></iframe></div>
-    <div class="acciones" id="enlaces-destino"></div>
-  </div>
-</section>
-
 <!-- ============ VUELOS: buscador y resultados de Travelpayouts ============ -->
-<section class="vista wrap" data-vista="vuelos" aria-labelledby="t-vuelos" hidden>
-  <div class="viaje-chip tarjeta">
-    <div><b data-chip="ruta"></b><small data-chip="datos"></small></div>
-    <a class="pill" href="#viaje"><svg class="ico" aria-hidden="true"><use href="#i-editar"/></svg>Editar</a>
-  </div>
+<section class="vista wrap" data-vista="vuelos" aria-labelledby="t-vuelos">
   <div class="banner">
-    <img src="vuelos.webp" alt="" width="560" height="355" loading="lazy" decoding="async">
-    <p><b id="t-vuelos">Vuelos</b>Busca y compara vuelos aquí mismo. Al elegir uno, se abre la web donde se compra.</p>
+    <img src="vuelos.webp" alt="" width="560" height="355" decoding="async">
+    <p><b id="t-vuelos">Vuelos</b>Escribe origen, destino y fechas: los resultados salen aquí mismo. Al elegir uno, se abre la web donde se compra.</p>
   </div>
   <div class="widget-vuelos tarjeta">
     <div id="tpwl-search"></div>
@@ -181,42 +125,76 @@
   </div>
 </section>
 
-<!-- ============ ALOJAMIENTO: mapa de Stay22 y enlace a Booking ============ -->
-<section class="vista wrap" data-vista="alojamiento" aria-labelledby="t-aloj" hidden>
-  <div class="viaje-chip tarjeta">
-    <div><b data-chip="ruta"></b><small data-chip="datos"></small></div>
-    <a class="pill" href="#viaje"><svg class="ico" aria-hidden="true"><use href="#i-editar"/></svg>Editar</a>
-  </div>
+<!-- ============ HOTELES: formulario, mapa de Stay22 y enlace a Booking ============ -->
+<section class="vista wrap" data-vista="hoteles" aria-labelledby="t-hoteles" hidden>
   <div class="banner">
     <img src="alojamiento.webp" alt="" width="560" height="392" loading="lazy" decoding="async">
-    <p><b id="t-aloj">Alojamiento</b>Hoteles y apartamentos con su precio en el mapa, para tus fechas y viajeros.</p>
+    <p><b id="t-hoteles">Hoteles</b>Hoteles y apartamentos con su precio en el mapa, para tus fechas y viajeros.</p>
   </div>
-  <p id="hoteles-vacio" class="vacio">Escribe el destino en <a href="#viaje">Viaje</a> para ver los alojamientos.</p>
+  <form class="tarjeta busqueda" id="form-hoteles" autocomplete="off" novalidate>
+    <div class="fila">
+      <label class="campo"><span>Destino</span><input data-campo="destino" list="destinos" placeholder="ej. Tenerife" enterkeyhint="next"></label>
+    </div>
+    <div class="fila fechas">
+      <label class="campo"><span>Entrada</span><input data-campo="entrada" type="date"></label>
+      <label class="campo"><span>Salida</span><input data-campo="salida" type="date"></label>
+    </div>
+    <div class="fila">
+      <label class="campo corto"><span>Adultos</span><input data-campo="adultos" type="number" min="1" max="9" value="2" inputmode="numeric"></label>
+      <label class="campo"><span>Edades de los niños</span><input data-campo="ninos" placeholder="ej. 5, 8" inputmode="numeric"></label>
+      <label class="campo corto"><span>Habitaciones</span><input data-campo="habitaciones" type="number" min="1" max="9" value="1" inputmode="numeric"></label>
+    </div>
+    <p class="aviso" data-aviso role="status"></p>
+  </form>
+  <p id="hoteles-vacio" class="vacio">Escribe el destino para ver los alojamientos.</p>
   <div class="marco-externo mapa-hoteles" id="caja-hoteles" hidden><iframe id="mapa-hoteles" title="Mapa de alojamientos con precios"></iframe></div>
-  <a class="cta" id="comparar-booking" href="https://www.booking.com/" target="_blank" rel="noopener">Comparar en Booking<svg class="ico" aria-hidden="true"><use href="#i-flecha"/></svg></a>
+  <a class="cta" id="comparar-booking" href="https://www.booking.com/" target="_blank" rel="noopener" hidden>Comparar en Booking<svg class="ico" aria-hidden="true"><use href="#i-flecha"/></svg></a>
 </section>
 
-<!-- ============ MÁS: trenes, excursiones y entradas (se rellena desde main.js) ============ -->
-<section class="vista wrap" data-vista="mas" aria-labelledby="t-mas" hidden>
-  <div class="viaje-chip tarjeta">
-    <div><b data-chip="ruta"></b><small data-chip="datos"></small></div>
-    <a class="pill" href="#viaje"><svg class="ico" aria-hidden="true"><use href="#i-editar"/></svg>Editar</a>
-  </div>
+<!-- ============ EXTRAS: ficha del destino y proveedores (se rellenan desde main.js) ============ -->
+<section class="vista wrap" data-vista="extras" aria-labelledby="t-extras" hidden>
   <div class="banner">
     <img src="excursiones.webp" alt="" width="560" height="287" loading="lazy" decoding="async">
-    <p><b id="t-mas">Trenes, excursiones y entradas</b>Accesos directos a tus webs. Se abren en otra pestaña con tu destino.</p>
+    <p><b id="t-extras">Extras</b>Lo práctico del destino y accesos a trenes, excursiones y entradas.</p>
   </div>
-  <div id="mas-lista"></div>
+  <form class="tarjeta busqueda" id="form-extras" autocomplete="off" novalidate>
+    <div class="fila">
+      <label class="campo"><span>Destino</span><input data-campo="destino" list="destinos" placeholder="ej. Tenerife" enterkeyhint="next"></label>
+    </div>
+    <div class="fila fechas">
+      <label class="campo"><span>Desde</span><input data-campo="entrada" type="date"></label>
+      <label class="campo"><span>Hasta</span><input data-campo="salida" type="date"></label>
+    </div>
+    <p class="nota">Destino y fechas son los mismos que en Hoteles.</p>
+  </form>
+
+  <div class="head"><i></i><h2>Tu destino</h2></div>
+  <p id="ficha-estado" class="vacio">Escribe un destino para ver su ficha.</p>
+  <div id="ficha" class="tarjeta" hidden>
+    <h3 id="ficha-titulo" class="ficha-titulo"></h3>
+    <div class="datos" id="datos"></div>
+    <h4 class="sub" id="tiempo-titulo">Tiempo</h4>
+    <div id="tiempo"></div>
+    <h4 class="sub">Festivos durante el viaje</h4>
+    <ul id="festivos" class="festivos"></ul>
+    <h4 class="sub">Mapa</h4>
+    <div class="marco-externo mapa"><iframe id="mapa" title="Mapa del destino" loading="lazy" referrerpolicy="no-referrer"></iframe></div>
+    <div class="acciones" id="enlaces-destino"></div>
+  </div>
+
+  <div id="extras-lista"></div>
 </section>
+
+<datalist id="destinos"></datalist>
 </main>
 
 <footer class="pie"><div class="wrap">
-  <p>Los precios son de cada web y se confirman al reservar. Datos del destino: Open-Meteo, Frankfurter, Nager.Date y OpenStreetMap. Vuelos: Travelpayouts. Alojamiento: Stay22.</p>
+  <p>Los precios son de cada web y se confirman al reservar. Datos del destino: Open-Meteo, Frankfurter, Nager.Date y OpenStreetMap. Vuelos: Travelpayouts. Hoteles: Stay22.</p>
 </div></footer>
 
 <!-- Aviso de cookies de terceros; se muestra una sola vez -->
 <div class="cookies" id="cookies" role="region" aria-label="Aviso de cookies" hidden>
-  <p>Esta web usa cookies de Travelpayouts y Stay22 para mostrar vuelos y alojamientos. No guarda tus datos del viaje fuera de este navegador.</p>
+  <p>Esta web usa cookies de Travelpayouts y Stay22 para mostrar vuelos y hoteles. Tus búsquedas solo se guardan en este navegador.</p>
   <button type="button" class="pill" id="cookies-ok">Entendido</button>
 </div>
 
