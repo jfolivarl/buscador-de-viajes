@@ -86,6 +86,11 @@
   .destello .f1 { width: 6vmin; height: 6vmin; background: radial-gradient(circle, rgba(120, 220, 230, .28) 0, rgba(120, 220, 230, 0) 70%); }
   .destello .f2 { width: 12vmin; height: 12vmin; background: radial-gradient(circle, rgba(255, 200, 120, 0) 55%, rgba(255, 200, 120, .22) 66%, rgba(255, 200, 120, 0) 74%); }
   .destello .f3 { width: 3.5vmin; height: 3.5vmin; background: rgba(214, 173, 85, .28); }
+  /* Dos nubecitas muy tenues en la vista inicial de la ventanilla */
+  .tenue { position: absolute; z-index: 2; width: min(30vw, 22vh); aspect-ratio: 3 / 1; border-radius: 50%; opacity: 0; pointer-events: none; filter: blur(5px); will-change: transform, opacity;
+    background: radial-gradient(ellipse at 50% 55%, rgba(255,255,255,.85) 0%, rgba(255,255,255,.4) 38%, rgba(255,255,255,0) 70%); }
+  #n-tenue1 { left: 30%; top: 40%; }
+  #n-tenue2 { left: 50%; top: 52%; width: min(24vw, 17vh); }
   .capa.nube { z-index: 9; background: transparent; pointer-events: none; opacity: 0; }
   .capa.espejo > img { transform: scaleX(-1); }
   /* Velo azul de marca, plano, para que el texto se lea sobre cualquier foto */
@@ -276,7 +281,7 @@
       <div class="capa tarjeta velo" id="c-montana"><img src="escena-3-montana-1920.webp" srcset="escena-3-montana-1920.webp 1920w, escena-3-montana-2560.webp 2560w, escena-3-montana-3840.webp 3840w" sizes="(max-aspect-ratio: 1/1) 160vh, 100vw" decoding="async" alt="Montañas con palmeras, niebla en el valle y un volcán nevado"><div class="bruma" id="m-bruma1"></div><div class="bruma" id="m-bruma2"></div><div class="bruma" id="m-bruma3"></div></div>
       <div class="capa velo" id="c-playa"><img src="escena-2-playa-1920.webp" srcset="escena-2-playa-1920.webp 1920w, escena-2-playa-2560.webp 2560w, escena-2-playa-3840.webp 3840w" sizes="(max-aspect-ratio: 1/1) 160vh, 100vw" decoding="async" alt="Cala de agua turquesa con playa de arena y bosque"><div class="bruma pico" id="p-bruma"></div><div class="bruma pico" id="p-bruma2"></div><div class="bruma pico" id="p-bruma3"></div></div>
       <div class="capa velo" id="c-medio"><img src="escena-1m-costa-1920.webp" srcset="escena-1m-costa-1920.webp 1920w, escena-1m-costa-2560.webp 2560w, escena-1m-costa-3840.webp 3840w" sizes="(max-aspect-ratio: 1/1) 160vh, 100vw" decoding="async" alt="Costa turquesa con selva entre nubes, más cerca"></div>
-      <div class="capa velo" id="c-vista"><img src="escena-1a-vista-1920.webp" srcset="escena-1a-vista-1920.webp 1920w, escena-1a-vista-2560.webp 2560w, escena-1a-vista-3840.webp 3840w" sizes="(max-aspect-ratio: 1/1) 160vh, 100vw" decoding="async" alt="Nubes y bahía turquesa vistas desde muy arriba por la ventanilla"></div>
+      <div class="capa velo" id="c-vista"><img src="escena-1a-vista-1920.webp" srcset="escena-1a-vista-1920.webp 1920w, escena-1a-vista-2560.webp 2560w, escena-1a-vista-3840.webp 3840w" sizes="(max-aspect-ratio: 1/1) 160vh, 100vw" decoding="async" fetchpriority="high" alt="Nubes y bahía turquesa vistas desde muy arriba por la ventanilla"><span class="tenue" id="n-tenue1"></span><span class="tenue" id="n-tenue2"></span></div>
 
       <!-- Nubes que se cruzan al bajar (recortadas de una foto, con el centro despejado) -->
       <div class="capa nube" id="c-nube1"><img src="nubes-densas.webp" alt="" decoding="async"></div>
@@ -393,7 +398,10 @@
     'c-medio':     { origen: '36% 62%', zl: [0.17, 0.29, 1.05, 1.6], o: [[0.25, 1], [0.29, 0]] },
     /* nubes que pasan por delante al bajar: crecen más deprisa que el paisaje y se desvanecen */
     /* muchas nubes al abrir la ventanilla, que se van apartando al bajar */
-    'c-nube1':     { origen: '50% 50%', s: [[0.0, 1], [0.09, 1.1], [0.17, 2.8]], o: [[0.0, 0.9], [0.10, 0.9], [0.17, 0]] },
+    /* al abrir la ventanilla se ve la bahía limpia; el mar de nubes llega al acercarse */
+    'c-nube1':     { origen: '50% 50%', s: [[0.09, 1.3], [0.13, 1.6], [0.17, 2.8]], o: [[0.09, 0], [0.12, 0.85], [0.14, 0.85], [0.17, 0]] },
+    'n-tenue1':    { x: [[0, -1], [0.11, 2]], o: [[0, 0.55], [0.08, 0.55], [0.11, 0]] },
+    'n-tenue2':    { x: [[0, 1], [0.11, -1.5]], o: [[0, 0.45], [0.08, 0.45], [0.11, 0]] },
     'c-nube2':     { origen: '50% 50%', s: [[0.09, 1], [0.23, 2.8]], o: [[0.09, 0], [0.12, 0.75], [0.17, 0.55], [0.23, 0]] },
     'q-viaje':     { o: ventana(0.15, 0.18, 0.25, 0.28), y: [[0.15, 5], [0.18, 0], [0.28, -3]], s: [[0.15, 0.92], [0.18, 1]] },
     /* cortina azul: desierto → noche */
