@@ -160,6 +160,16 @@ button { cursor: pointer; }
   transition: background-color 9999s;
 }
 .campo input:focus { border-color: var(--acento-texto); outline: none; }
+/* Niños: contador y una edad por niño */
+.campo-ninos .contador { display: flex; align-items: center; justify-content: space-between; gap: .5rem; height: 3rem; padding: .25rem; background: var(--surface); border: 1px solid var(--pill-borde); border-radius: .75rem; }
+.campo-ninos .contador button { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 1px solid var(--acento-texto); background: transparent; color: var(--titulo); font-size: 1.3rem; line-height: 1; cursor: pointer; }
+.campo-ninos .contador button:disabled { opacity: .35; cursor: default; }
+.campo-ninos output { min-width: 2ch; text-align: center; color: var(--titulo); font-size: 1.1rem; font-weight: 700; }
+.fila:has(.campo-ninos) { align-items: flex-start; }
+.campo-ninos .edades { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .4rem; }
+.campo-ninos .edades:empty { display: none; }
+.campo-ninos select { flex: 1 1 8rem; min-height: 2.75rem; padding: .4rem .6rem; border: 1px solid var(--pill-borde); border-radius: .75rem; background: var(--surface); color: var(--titulo); font: inherit; font-size: 1rem; }
+.campo-ninos select:focus, .campo-ninos .contador button:focus-visible { border-color: var(--acento-texto); outline: 2px solid var(--acento-texto); outline-offset: 1px; }
 .campo input[type="date"] { line-height: 1.2; text-align: left; }
 .campo input[type="date"]::-webkit-date-and-time-value { margin: 0; text-align: left; }
 .campo input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(.8); cursor: pointer; }

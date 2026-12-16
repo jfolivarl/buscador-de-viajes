@@ -241,6 +241,58 @@
   /** Escribe un valor en todas las copias de un campo. */
   function ponerValor(nombre, valor) {
     camposDe(nombre).forEach((campo) => { campo.value = valor; });
+    if (nombre === 'ninos') pintarNinos();
+  }
+
+  /* ---------------------------------------------------------------------------
+   * Niños: contador (− / +) y un desplegable de edad por niño, en vez de
+   * escribir «5, 8» (el teclado numérico del móvil no tiene coma).
+   * Las edades se guardan igual que antes, en el campo oculto «ninos».
+   * ------------------------------------------------------------------------ */
+  const MAX_NINOS = 6;
+  const EDAD_POR_DEFECTO = 5;
+  const edadesGuardadas = () => (valorDe('ninos').match(/\d+/g) || []).map(Number).filter((n) => n >= 0 && n <= 17);
+  const textoEdad = (n) => (n === 0 ? 'Menos de 1 año' : `${n} ${n === 1 ? 'año' : 'años'}`);
+
+  /** Cambia las edades y avisa al formulario (se guarda y se actualiza todo). */
+  function cambiarNinos(edades, bloque) {
+    ponerValor('ninos', edades.join(', '));
+    bloque.querySelector('[data-campo="ninos"]').dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  /** Dibuja el contador y los desplegables de edad en todas las pantallas. */
+  function pintarNinos() {
+    const edades = edadesGuardadas();
+    $$('.campo-ninos').forEach((bloque) => {
+      bloque.querySelector('output').textContent = String(edades.length);
+      bloque.querySelector('[data-ninos="-1"]').disabled = edades.length === 0;
+      bloque.querySelector('[data-ninos="1"]').disabled = edades.length >= MAX_NINOS;
+      const lista = bloque.querySelector('.edades');
+      lista.replaceChildren(...edades.map((edad, i) => {
+        const select = document.createElement('select');
+        select.setAttribute('aria-label', `Edad del niño ${i + 1}`);
+        for (let n = 0; n <= 17; n += 1) select.add(new Option(textoEdad(n), String(n), false, n === edad));
+        return select;
+      }));
+    });
+  }
+
+  function iniciarNinos() {
+    $$('.campo-ninos').forEach((bloque) => {
+      bloque.addEventListener('click', (e) => {
+        const boton = e.target.closest('[data-ninos]');
+        if (!boton) return;
+        const edades = edadesGuardadas();
+        if (boton.dataset.ninos === '1' && edades.length < MAX_NINOS) edades.push(EDAD_POR_DEFECTO);
+        if (boton.dataset.ninos === '-1') edades.pop();
+        cambiarNinos(edades, bloque);
+      });
+      bloque.addEventListener('change', (e) => {
+        if (e.target.tagName !== 'SELECT') return;
+        cambiarNinos([...bloque.querySelectorAll('.edades select')].map((s) => Number(s.value)), bloque);
+      });
+    });
+    pintarNinos();
   }
 
   /** Si se escribe un código IATA conocido («TFS»), se usa su ciudad. */
@@ -1104,6 +1156,7 @@
   function iniciar() {
     cargarSugerencias();
     cargarBusquedaGuardada();
+    iniciarNinos();
     pintarFechaHoy();
     mostrarVista();
     alCambiarBusqueda();
