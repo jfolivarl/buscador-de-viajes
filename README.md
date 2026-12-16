@@ -60,7 +60,7 @@ la web no llega a sus campos):
 
 ### Tu viaje primero
 
-- Arriba, una **tarjeta de embarque** que se rellena en directo con origen, destino, fechas y viajeros.
+- En la portada, la ficha «Tu viaje» es una **tarjeta de embarque** con origen, destino, fechas y viajeros de lo buscado.
 
 - **Tu viaje** (`#viaje`) es la primera pantalla y la primera tarjeta de la portada: origen (Zaragoza de serie), destino, fechas y viajeros una sola vez. Vuelos, Hoteles y Extras usan esos mismos datos.
 - Al pasar a **Vuelos**, la página se abre con `?flightSearch=` armado con esos datos (`codigoDeVuelo` en `main.js`) para que el widget salga ya buscado. Con ciudades fuera de la lista `AEROPUERTOS`, el código se pide a Travelpayouts.

@@ -433,23 +433,12 @@
    * pantallas, guarda y actualiza lo que depende de la búsqueda.
    * @param {Event} [evento]
    */
-  /** Tarjeta de embarque de Tu viaje: se rellena con lo que llevas escrito. */
-  function pintarPase(b) {
-    if (!$('pase-destino')) return;
-    $('pase-origen').textContent = b.origen || ORIGEN_POR_DEFECTO;
-    $('pase-destino').textContent = b.destino || 'Tú eliges';
-    $('pase-ida').textContent = b.entrada ? fechaCorta(b.entrada) : '—';
-    $('pase-vuelta').textContent = b.salida ? fechaCorta(b.salida) : '—';
-    $('pase-viajeros').textContent = String(b.adultos + b.edadesNinos.length);
-  }
-
   function alCambiarBusqueda(evento) {
     const origen = evento && evento.target;
     if (origen && origen.dataset && origen.dataset.campo) {
       camposDe(origen.dataset.campo).forEach((campo) => { if (campo !== origen) campo.value = origen.value; });
     }
     const b = leerBusqueda();
-    pintarPase(b);
     guardarLocal(ALMACEN.busqueda, valoresBusqueda());
     $$('[data-aviso]').forEach((el) => { el.textContent = avisosBusqueda(b); });
     pintarProveedores(b);
