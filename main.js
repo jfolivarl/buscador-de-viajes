@@ -107,24 +107,25 @@
    * Proveedores de la pantalla Extras, agrupados por tipo.
    * - conDestino: true si el enlace se abre ya con la ciudad de destino.
    * - inicio: página que se abre si todavía no hay destino.
-   * @type {Array<{id: string, titulo: string, proveedores: Array<{nombre: string, descripcion: string, conDestino: boolean, inicio: string, enlace: function(Busqueda): string}>}>}
+   * - dominio: web del proveedor; de ahí sale su logo.
+   * @type {Array<{id: string, titulo: string, proveedores: Array<{nombre: string, dominio: string, descripcion: string, conDestino: boolean, inicio: string, enlace: function(Busqueda): string}>}>}
    */
   const PROVEEDORES_EXTRAS = [
     {
       id: 'trenes', titulo: 'Trenes', proveedores: [
-        { nombre: 'Renfe', descripcion: 'Trenes en España: AVE, Avlo y regionales', conDestino: false, inicio: 'https://www.renfe.com/es/es', enlace: () => 'https://www.renfe.com/es/es' },
-        { nombre: 'RailClick', descripcion: 'Trenes por Europa y el mundo', conDestino: false, inicio: 'https://railclick.com/es', enlace: () => 'https://railclick.com/es' }
+        { nombre: 'Renfe', dominio: 'renfe.com', descripcion: 'Trenes en España: AVE, Avlo y regionales', conDestino: false, inicio: 'https://www.renfe.com/es/es', enlace: () => 'https://www.renfe.com/es/es' },
+        { nombre: 'RailClick', dominio: 'railclick.com', descripcion: 'Trenes por Europa y el mundo', conDestino: false, inicio: 'https://railclick.com/es', enlace: () => 'https://railclick.com/es' }
       ]
     },
     {
       id: 'excursiones', titulo: 'Excursiones', proveedores: [
-        { nombre: 'Civitatis', descripcion: 'Excursiones y visitas en español', conDestino: true, inicio: 'https://www.civitatis.com/es/', enlace: (b) => `https://www.civitatis.com/es/${slug(b.destino)}/` },
-        { nombre: 'GetYourGuide', descripcion: 'Tours, entradas y actividades', conDestino: true, inicio: 'https://www.getyourguide.es/', enlace: (b) => `https://www.getyourguide.es/s/?q=${enc(b.destino)}` }
+        { nombre: 'Civitatis', dominio: 'civitatis.com', descripcion: 'Excursiones y visitas en español', conDestino: true, inicio: 'https://www.civitatis.com/es/', enlace: (b) => `https://www.civitatis.com/es/${slug(b.destino)}/` },
+        { nombre: 'GetYourGuide', dominio: 'getyourguide.es', descripcion: 'Tours, entradas y actividades', conDestino: true, inicio: 'https://www.getyourguide.es/', enlace: (b) => `https://www.getyourguide.es/s/?q=${enc(b.destino)}` }
       ]
     },
     {
       id: 'entradas', titulo: 'Conciertos y entradas', proveedores: [
-        { nombre: 'Ticketmaster', descripcion: 'Conciertos, teatro y deporte', conDestino: true, inicio: 'https://www.ticketmaster.es/', enlace: (b) => `https://www.ticketmaster.es/search?q=${enc(b.destino)}` }
+        { nombre: 'Ticketmaster', dominio: 'ticketmaster.es', descripcion: 'Conciertos, teatro y deporte', conDestino: true, inicio: 'https://www.ticketmaster.es/', enlace: (b) => `https://www.ticketmaster.es/search?q=${enc(b.destino)}` }
       ]
     }
   ];
@@ -434,42 +435,43 @@
    * 6. Pantalla Extras: proveedores
    * ======================================================================== */
 
-  /** Tarjetas de los proveedores de trenes, excursiones y entradas. */
+  /** Logo de una web (su icono, servido por Google a 128 px). */
+  const logoDe = (dominio) => `https://www.google.com/s2/favicons?domain=${dominio}&sz=128`;
+
+  /**
+   * Mosaico de proveedores: una pieza por aplicación, con su logo, nombre y tipo.
+   * Si el logo no carga, se ve la inicial del nombre.
+   */
   function pintarProveedores(b) {
-    const fragmento = document.createDocumentFragment();
+    const cabecera = document.createElement('div');
+    cabecera.className = 'head';
+    cabecera.innerHTML = '<i></i><h2>Reserva tus extras</h2>';
+
+    const mosaico = document.createElement('div');
+    mosaico.className = 'mosaico';
 
     PROVEEDORES_EXTRAS.forEach((grupo) => {
-      const bloque = document.createElement('div');
-      bloque.className = 'bloque-mas';
-
-      const cabecera = document.createElement('div');
-      cabecera.className = 'head';
-      cabecera.innerHTML = '<i></i><h2></h2>';
-      cabecera.querySelector('h2').textContent = grupo.titulo;
-
-      const lista = document.createElement('div');
-      lista.className = 'lista';
-
       grupo.proveedores.forEach((p) => {
         const usaDestino = p.conDestino && Boolean(b.destino);
-        const tarjeta = enlaceExterno(usaDestino ? p.enlace(b) : p.inicio);
-        tarjeta.className = 'prov';
-        tarjeta.setAttribute('aria-label', `${p.nombre} (se abre en otra pestaña)`);
-        tarjeta.innerHTML =
-          `<span class="circ"><svg class="ico" aria-hidden="true"><use href="#i-${grupo.id}"/></svg></span>` +
-          `<span class="tx"><b></b><small></small><span class="tag ${p.conDestino ? 'dest' : 'web'}"></span></span>` +
-          '<svg class="ico ir" aria-hidden="true"><use href="#i-flecha"/></svg>';
-        tarjeta.querySelector('b').textContent = p.nombre;
-        tarjeta.querySelector('small').textContent = p.descripcion;
-        tarjeta.querySelector('.tag').textContent = p.conDestino ? 'Con tu destino' : 'Web';
-        lista.appendChild(tarjeta);
+        const pieza = enlaceExterno(usaDestino ? p.enlace(b) : p.inicio);
+        pieza.className = 'pieza';
+        pieza.title = p.descripcion;
+        pieza.setAttribute('aria-label', `${p.nombre}: ${p.descripcion} (se abre en otra pestaña)`);
+        pieza.innerHTML =
+          '<span class="logo"><img alt="" width="48" height="48" loading="lazy" decoding="async"></span>' +
+          '<b></b><small></small>';
+        const logo = pieza.querySelector('.logo');
+        const img = logo.querySelector('img');
+        logo.dataset.inicial = p.nombre.charAt(0);
+        img.addEventListener('error', () => { img.remove(); }, { once: true });
+        img.src = logoDe(p.dominio);
+        pieza.querySelector('b').textContent = p.nombre;
+        pieza.querySelector('small').textContent = usaDestino ? `${grupo.titulo} · en ${b.destino}` : grupo.titulo;
+        mosaico.appendChild(pieza);
       });
-
-      bloque.append(cabecera, lista);
-      fragmento.appendChild(bloque);
     });
 
-    $('extras-lista').replaceChildren(fragmento);
+    $('extras-lista').replaceChildren(cabecera, mosaico);
   }
 
   /* ===========================================================================
