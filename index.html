@@ -117,7 +117,7 @@
   #t-ventana h2 { font-size: clamp(2rem, 6.5vw, 3.8rem); font-weight: 700; color: #fff; line-height: 1.04; }
   #t-pista { bottom: 6vh; color: var(--dorado); font-size: .95rem; font-weight: 500; }
   /* Aviso de «sigue bajando»: dedo y flecha que aparecen si se para el scroll */
-  .sigue { position: absolute; z-index: 31; right: max(1rem, env(safe-area-inset-right)); bottom: 5rem; display: flex; flex-direction: column; align-items: center; gap: .1rem; width: 3rem; color: var(--dorado); pointer-events: none; opacity: 0; transition: opacity .6s ease; filter: drop-shadow(0 1px 6px rgba(11, 23, 34, .7)); }
+  .sigue { position: absolute; z-index: 31; right: max(1rem, env(safe-area-inset-right)); bottom: 5rem; display: flex; flex-direction: column; align-items: center; gap: 0; width: 3.6rem; padding: .55rem 0 .35rem; border-radius: 999px; background: rgba(11, 23, 34, .55); border: 1px solid rgba(214, 173, 85, .35); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: var(--dorado); pointer-events: none; opacity: 0; transition: opacity .6s ease; }
   .sigue.visible { opacity: 1; }
   .sigue svg { width: 2.4rem; height: 2.4rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
   .sigue .dedo { animation: deslizar 1.6s ease-in-out infinite; }
@@ -634,27 +634,30 @@
   window.addEventListener('hashchange', mostrar);
   mostrar();
 
-  /* ---- Pista «sigue bajando»: si el scroll se para un momento, aparece el dedo con la flecha
-     y se va; se repite mientras haga falta durante los primeros 40 segundos ---- */
+  /* ---- Pista «sigue bajando»: cada vez que el scroll se para un momento, aparece el dedo con la
+     flecha, se va y vuelve a salir mientras siga parado, hasta 40 segundos; al volver a bajar se reinicia ---- */
   var sigue = document.getElementById('sigue');
-  var inicioPista = Date.now();
-  var esperaPista = null;
-  var finPista = null;
-  function ocultarPista() { sigue.classList.remove('visible'); window.clearTimeout(finPista); }
-  function programarPista() {
-    window.clearTimeout(esperaPista);
-    ocultarPista();
-    if (Date.now() - inicioPista > 40000) return;
-    esperaPista = window.setTimeout(function () {
-      var alFinal = pActual !== null && pActual > 0.97;
-      var arriba = window.scrollY < 10;            /* arriba ya está el aviso «Desliza…» */
-      if (!visor.hidden || alFinal || arriba || Date.now() - inicioPista > 40000) { programarPista(); return; }
-      sigue.classList.add('visible');
-      finPista = window.setTimeout(function () { sigue.classList.remove('visible'); programarPista(); }, 3400);
-    }, 3500);
+  var PISTA_ESPERA = 3000, PISTA_VISIBLE = 3400, PISTA_PAUSA = 2600, PISTA_MAX = 40000;
+  var paradoDesde = 0, temporizadorPista = null;
+  function ciclarPista() {
+    var alFinal = pActual !== null && pActual > 0.97;
+    var arriba = window.scrollY < 10;              /* arriba ya está el aviso «Desliza…» */
+    if (Date.now() - paradoDesde > PISTA_MAX || alFinal || arriba || !visor.hidden) { sigue.classList.remove('visible'); return; }
+    sigue.classList.add('visible');
+    temporizadorPista = window.setTimeout(function () {
+      sigue.classList.remove('visible');
+      temporizadorPista = window.setTimeout(ciclarPista, PISTA_PAUSA);
+    }, PISTA_VISIBLE);
   }
-  window.addEventListener('scroll', programarPista, { passive: true });
-  programarPista();
+  function reiniciarPista() {
+    window.clearTimeout(temporizadorPista);
+    sigue.classList.remove('visible');
+    paradoDesde = Date.now();
+    temporizadorPista = window.setTimeout(ciclarPista, PISTA_ESPERA);
+  }
+  window.addEventListener('scroll', reiniciarPista, { passive: true });
+  window.addEventListener('hashchange', reiniciarPista);
+  reiniciarPista();
 })();
 </script>
 </body>
