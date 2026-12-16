@@ -543,15 +543,56 @@
     try { return new Intl.DisplayNames(['es'], { type: 'currency' }).of(codigo); } catch (e) { return codigo; }
   }
 
-  /** Recuadro de dato: título, valor y nota. */
-  function crearDato(titulo, valor, nota) {
+  /** Iconos de trazo fino para los datos del destino. */
+  const ICONOS_DATO = {
+    reloj: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    luna: '<path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/>'
+  };
+
+  /**
+   * Recuadro de dato: círculo dorado con icono (o un símbolo, como «£»),
+   * título, valor grande y nota.
+   */
+  function crearDato(titulo, valor, nota, icono) {
     const caja = document.createElement('div');
     caja.className = 'dato';
-    caja.innerHTML = '<span></span><b></b><small></small>';
+    const circulo = ICONOS_DATO[icono]
+      ? `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICONOS_DATO[icono]}</svg>`
+      : '<em aria-hidden="true"></em>';
+    caja.innerHTML = `<i class="dato-ico">${circulo}</i><div><span></span><b></b><small></small></div>`;
+    if (!ICONOS_DATO[icono]) caja.querySelector('em').textContent = icono || '';
     caja.querySelector('span').textContent = titulo;
     caja.querySelector('b').textContent = valor;
     caja.querySelector('small').textContent = nota || '';
     return caja;
+  }
+
+  /** Símbolo corto de una moneda («£», «$», «¥»…). */
+  function simboloMoneda(codigo) {
+    try {
+      const parte = new Intl.NumberFormat('es-ES', { style: 'currency', currency: codigo, currencyDisplay: 'narrowSymbol' })
+        .formatToParts(1).find((p) => p.type === 'currency');
+      return parte && parte.value.length <= 3 ? parte.value : codigo;
+    } catch (e) { return codigo; }
+  }
+
+  /** Fecha corta para leer de un vistazo: «21 jun». */
+  const fechaCorta = (iso) => deISO(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }).replace('.', '');
+
+  /** Dibujo del tiempo según el código WMO de Open-Meteo. */
+  const SOL = '<circle class="t-sol" cx="12" cy="12" r="4"/><path class="t-sol" d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>';
+  const NUBE = (x = 0, y = 0) => `<path class="t-nube" transform="translate(${x} ${y})" d="M7.5 18h9a3.5 3.5 0 0 0 .4-7A5 5 0 0 0 7.3 10a4 4 0 0 0 .2 8z"/>`;
+  function dibujoTiempo(codigo) {
+    let dentro;
+    if (codigo <= 0) dentro = SOL;
+    else if (codigo <= 2) dentro = '<g transform="translate(-3 -3) scale(.8)">' + SOL + '</g>' + NUBE(2, 2);
+    else if (codigo <= 3) dentro = NUBE(0, 0);
+    else if (codigo <= 48) dentro = NUBE(0, -3) + '<path class="t-nube" d="M5 19h14M7 22h10"/>';
+    else if (codigo <= 57) dentro = NUBE(0, -3) + '<path class="t-agua" d="M9 19v1M13 19v1M17 19v1"/>';
+    else if (codigo <= 67 || (codigo >= 80 && codigo <= 82)) dentro = NUBE(0, -3) + '<path class="t-agua" d="m8 18-1 3M12 18l-1 3M16 18l-1 3"/>';
+    else if (codigo <= 86) dentro = NUBE(0, -3) + '<path class="t-nieve" d="M8 19.5h.01M12 21h.01M16 19.5h.01"/>';
+    else dentro = NUBE(0, -3) + '<path class="t-rayo" d="m12.5 16-2 3.5h3l-2 3.5"/>';
+    return `<svg class="tiempo-ico" viewBox="0 0 24 24" aria-hidden="true">${dentro}</svg>`;
   }
 
   /** Mensaje de estado dentro de un bloque (cargando, sin datos, error). */
@@ -616,16 +657,17 @@
       const hora = new Date().toLocaleTimeString('es-ES', { timeZone: destino.timezone, hour: '2-digit', minute: '2-digit' });
       const dif = diferenciaHoraria(destino.timezone);
       const nota = dif === 0 ? 'Misma hora que aquí' : `${dif > 0 ? '+' : ''}${String(dif).replace('.', ',')} h respecto a aquí`;
-      datos.appendChild(crearDato('Hora local', hora, nota));
+      datos.appendChild(crearDato('Hora local', hora, nota, 'reloj'));
     }
 
     const n = noches(b);
-    if (n > 0) datos.appendChild(crearDato('Duración', `${n} ${n === 1 ? 'noche' : 'noches'}`, `${fechaLarga(b.entrada)} – ${fechaLarga(b.salida)}`));
+    if (n > 0) datos.appendChild(crearDato('Duración', `${n} ${n === 1 ? 'noche' : 'noches'}`, `${fechaCorta(b.entrada)} – ${fechaCorta(b.salida)}`, 'luna'));
 
     const pais = (destino.country_code || '').toUpperCase();
     const moneda = PAISES_EURO.has(pais) ? 'EUR' : MONEDA_POR_PAIS[pais];
     if (moneda) {
-      const caja = crearDato('Moneda', nombreMoneda(moneda), moneda === 'EUR' ? 'Sin cambio de moneda' : 'Buscando el cambio…');
+      const nombre = nombreMoneda(moneda);
+      const caja = crearDato('Moneda', nombre.charAt(0).toUpperCase() + nombre.slice(1), moneda === 'EUR' ? 'Sin cambio de moneda' : 'Buscando el cambio…', simboloMoneda(moneda));
       datos.appendChild(caja);
       if (moneda !== 'EUR') cargarCambio(moneda, caja.querySelector('small'), turno);
     }
@@ -726,10 +768,15 @@
     diario.time.forEach((dia, i) => {
       const caja = document.createElement('div');
       caja.className = 'dia';
-      caja.innerHTML = '<span></span><b></b><small></small>';
-      caja.querySelector('span').textContent = deISO(dia).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric' });
-      caja.querySelector('b').textContent = `${Math.round(maximas[i])}° / ${Math.round(minimas[i])}°`;
+      const fecha = deISO(dia);
+      // Día bien marcado (LUN + 22), el dibujo del tiempo, temperaturas y debajo cómo fue.
+      caja.innerHTML = `<span class="dia-sem"></span><strong class="dia-num"></strong>${dibujoTiempo(codigos[i])}<b><i></i> <em></em></b><small></small>`;
+      caja.querySelector('.dia-sem').textContent = fecha.toLocaleDateString('es-ES', { weekday: 'short' }).replace('.', '');
+      caja.querySelector('.dia-num').textContent = String(fecha.getDate());
+      caja.querySelector('b i').textContent = `${Math.round(maximas[i])}°`;
+      caja.querySelector('b em').textContent = `${Math.round(minimas[i])}°`;
       caja.querySelector('small').textContent = descripcionTiempo(codigos[i]) + (lluvia[i] >= 1 ? ` · ${Math.round(lluvia[i])} mm` : '');
+      caja.setAttribute('aria-label', `${fecha.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}: ${caja.querySelector('small').textContent}, máxima ${Math.round(maximas[i])} y mínima ${Math.round(minimas[i])} grados`);
       fila.appendChild(caja);
     });
     piezas.push(fila);
