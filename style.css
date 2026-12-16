@@ -91,7 +91,7 @@ button { cursor: pointer; }
 .brand { display: flex; align-items: center; gap: .9rem; padding: 1.2rem 0 .9rem; }
 /* Dentro del panel de la portada la marca ya está fuera: solo quedan las pestañas. */
 .incrustado .brand, .incrustado .deco { display: none; }
-.incrustado .pestanas { padding-top: .9rem; }
+.incrustado .pestanas { margin-top: .9rem; }
 .logo { flex: none; display: block; color: var(--titulo); }
 .logo-svg { display: block; width: 3.75rem; height: 3.75rem; }
 .marca { min-width: 0; }
@@ -101,10 +101,11 @@ button { cursor: pointer; }
 .fecha::first-letter { text-transform: uppercase; }
 
 /* Botones de pantalla: el activo en dorado. */
-.pestanas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; padding-bottom: .9rem; }
-.pestanas a { display: flex; align-items: center; justify-content: center; gap: .35rem; min-height: 2.75rem; padding: .45rem .3rem; border: 1px solid rgba(255, 255, 255, .25); border-radius: 999px; color: #fff; text-decoration: none; font-weight: 500; font-size: .95rem; white-space: nowrap; }
-.pestanas a[aria-current="page"] { background: var(--dorado); border-color: var(--dorado); color: var(--head); font-weight: 700; }
-.pestanas .ico { width: 1.125rem; height: 1.125rem; stroke-width: 1.6; }
+/* Pestañas: la misma barra flotante que el dock de la portada */
+.pestanas { display: flex; gap: .3rem; width: fit-content; max-width: 100%; margin: 0 auto .9rem; padding: .3rem; border-radius: 999px; background: rgba(11, 23, 34, .9); border: 1px solid var(--line); box-shadow: 0 6px 24px rgba(0, 0, 0, .3); }
+.pestanas a { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 2.75rem; padding: .45rem 1.1rem; border: 1px solid transparent; border-radius: 999px; color: var(--titulo); text-decoration: none; font-weight: 500; font-size: .95rem; white-space: nowrap; transition: background-color .25s ease, border-color .25s ease; }
+.pestanas a[aria-current="page"] { background: var(--acento); color: #fff; }
+.pestanas .ico { width: 1.125rem; height: 1.125rem; stroke-width: 1.4; }
 
 /* 4. Estructura de pantallas =============================================== */
 .vista { padding: 1.2rem 0 2rem; }
@@ -239,7 +240,7 @@ h4.sub::before { content: ""; flex: none; width: .5rem; height: .5rem; border-ra
 
 /* 10. Interacción con ratón (solo en dispositivos que lo tienen) =========== */
 @media (hover: hover) {
-  .pestanas a:not([aria-current="page"]):hover { background: rgba(255, 255, 255, .12); }
+  .pestanas a:not([aria-current="page"]):hover { border-color: var(--acento-texto); }
   .pill:hover { border-color: var(--acento-texto); }
   .cta:hover { background: var(--acento-hover); }
 }
@@ -249,7 +250,8 @@ h4.sub::before { content: ""; flex: none; width: .5rem; height: .5rem; border-ra
   .fecha { display: none; }
   .logo-svg { width: 3.25rem; height: 3.25rem; }
   .marca h1 { font-size: 1.2rem; }
-  .pestanas a { padding: .45rem .2rem; font-size: .9rem; }
+  .pestanas { width: 100%; }
+  .pestanas a { flex: 1; min-width: 0; padding: .45rem .3rem; font-size: .9rem; }
   .tarjeta { padding: .95rem; }
   .banner img { width: 5.625rem; }
   .mapa-hoteles { height: 75vh; min-height: 24rem; }
@@ -311,4 +313,4 @@ body { background: transparent; }
 @media (hover: hover) { .pieza:hover { transform: translateY(-2px); border-color: var(--dorado); } }
 @media (prefers-reduced-motion: reduce) { .pieza { transition: none; } .pieza:hover { transform: none; } }
 .pie { background: rgba(11, 23, 34, .78); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
-@media (prefers-reduced-motion: reduce) { .fondo-vista { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .fondo-vista, .pestanas a { transition: none; } }
