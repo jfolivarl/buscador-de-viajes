@@ -380,3 +380,29 @@ body { background: transparent; }
 @media (prefers-reduced-motion: reduce) { .pieza { transition: none; } .pieza:hover { transform: none; } }
 .pie { background: rgba(11, 23, 34, .78); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 @media (prefers-reduced-motion: reduce) { .fondo-vista, .pestanas a { transition: none; } }
+
+/* ---------------------------------------------------------------------------
+   Tu viaje: el formulario es una tarjeta de embarque que se rellena
+   ------------------------------------------------------------------------ */
+.pase-form { padding: 0; overflow: hidden; border-color: rgba(214, 173, 85, .5); }
+.pase-form .pase-cab { display: flex; align-items: center; gap: .55rem; padding: .8rem 1.1rem; background: var(--acento); color: #fff; }
+.pase-form .pase-cab .ico { width: 1.2rem; height: 1.2rem; }
+.pase-form .pase-cab b { font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; }
+.pase-form .pase-cab span { margin-left: auto; font-size: .78rem; opacity: .85; }
+.pase-cuerpo { padding: .2rem 1.1rem 1.1rem; }
+/* Campos como en un billete: sin caja, con la línea de puntos debajo */
+.pase-form .campo input { height: 2.6rem; padding: .2rem 0; border: 0; border-bottom: 1px dashed rgba(214, 173, 85, .55); border-radius: 0; background: transparent; font-weight: 600; }
+.pase-form .campo input:focus { border-bottom: 1px solid var(--dorado); }
+.pase-form .campo-paso .contador input, .pase-form .campo-ninos input { border: 0; }
+.pase-ruta { align-items: flex-end; flex-wrap: nowrap; }
+.pase-ruta .campo { flex: 1 1 0; }
+.pase-ruta .campo input { height: 3rem; font-size: clamp(1.2rem, 5vw, 1.6rem); font-weight: 700; }
+.pase-ruta .campo:last-of-type, .pase-ruta .campo:last-of-type span { text-align: right; }
+.pase-vuelo { flex: none; width: 1.6rem; height: 1.6rem; margin-bottom: .7rem; color: var(--dorado); transform: rotate(90deg); }
+.pase-form .pase-corte { position: relative; height: 0; margin: 0 1.1rem; border-top: 2px dashed rgba(232, 238, 244, .25); }
+.pase-form .pase-corte::before, .pase-form .pase-corte::after { content: ""; position: absolute; top: -.75rem; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--bg); }
+.pase-form .pase-corte::before { left: -1.95rem; } .pase-form .pase-corte::after { right: -1.95rem; }
+.pase-talon { display: grid; gap: .7rem; padding: 1.1rem; }
+.pase-talon .cta, .pase-talon .ir-a { margin-top: 0; }
+.pase-talon .barras { height: 2.2rem; opacity: .7; background: repeating-linear-gradient(90deg, var(--titulo) 0 2px, transparent 2px 4px, var(--titulo) 4px 5px, transparent 5px 8px, var(--titulo) 8px 11px, transparent 11px 13px); }
+@media (max-width: 380px) { .pase-form .pase-cab span { display: none; } }

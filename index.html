@@ -150,23 +150,11 @@
   }
   .cuadro.activo { pointer-events: auto; }
   .cuadro b { font-size: clamp(1.3rem, 3.4vh, 1.8rem); font-weight: 700; line-height: 1.1; }
-  /* Ficha «Tu viaje»: una tarjeta de embarque en pequeño, con lo que llevas buscado */
-  .cuadro.pase-mini { padding: 0; gap: 0; align-items: stretch; justify-content: flex-start; text-align: left; overflow: hidden; border-color: rgba(214, 173, 85, .5); }
-  .pase-mini small { display: block; color: var(--muted); font-size: calc(var(--lado) * .036); font-weight: 500; letter-spacing: .1em; text-transform: uppercase; }
-  .pm-cab { display: flex; align-items: center; gap: .45rem; padding: calc(var(--lado) * .055) calc(var(--lado) * .07); background: var(--acento); }
-  .pm-cab .ico { width: calc(var(--lado) * .08); height: calc(var(--lado) * .08); }
-  .pm-cab b { font-size: calc(var(--lado) * .075); }
-  .pm-cab small { margin-left: auto; color: rgba(255,255,255,.85); }
-  .pm-ruta { display: grid; gap: calc(var(--lado) * .02); padding: calc(var(--lado) * .055) calc(var(--lado) * .07) calc(var(--lado) * .025); }
-  .pm-linea { display: flex; align-items: baseline; gap: .45rem; min-width: 0; }
-  .pm-linea small { flex: none; width: 1.4em; }
-  .pm-ruta strong { min-width: 0; font-size: calc(var(--lado) * .082); line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .pm-ruta strong.largo { font-size: calc(var(--lado) * .064); }
-  .pm-avion { flex: none; align-self: center; width: calc(var(--lado) * .075); height: calc(var(--lado) * .075); margin-left: auto; color: var(--dorado); transform: rotate(90deg); }
-  .pm-datos { display: grid; grid-template-columns: repeat(3, 1fr); gap: .3rem; padding: calc(var(--lado) * .03) calc(var(--lado) * .07) calc(var(--lado) * .05); }
-  .pm-datos em { display: block; font-style: normal; font-weight: 500; font-size: calc(var(--lado) * .06); }
-  .pm-corte { margin: 0 calc(var(--lado) * .07); border-top: 2px dashed rgba(232, 238, 244, .28); }
-  .pase-mini .barras { flex: 1; margin: calc(var(--lado) * .05) calc(var(--lado) * .07); opacity: .75; background: repeating-linear-gradient(90deg, var(--titulo) 0 2px, transparent 2px 4px, var(--titulo) 4px 5px, transparent 5px 8px, var(--titulo) 8px 11px, transparent 11px 13px); }
+  /* Resumen de Tu viaje: una línea por dato, cada una con su icono */
+  .cuadro .resumen { display: grid; gap: .35rem; justify-items: start; font-size: clamp(.84rem, 2vh, 1rem); line-height: 1.2; color: var(--texto); text-align: left; }
+  .resumen .dato { display: flex; align-items: center; gap: .45rem; }
+  .resumen .dato .ico { flex: none; width: 1.1em; height: 1.1em; color: var(--dorado); }
+  .resumen .dato.vacio { color: var(--muted); }
   .circulo { --c: clamp(3rem, 8vh, 4.4rem); flex: none; display: grid; place-items: center; width: var(--c); height: var(--c); border-radius: 50%; border: 1px solid var(--dorado); color: var(--dorado); }
   .circulo .ico { width: 55%; height: 55%; }
   .mini { display: flex; gap: .5rem; }
@@ -230,18 +218,19 @@
   .visor iframe { flex: 1; width: 100%; border: 0; background: var(--bg); }
 
   /* ---- Final: cielo de noche con estrellas, logo, firma y aviso de precios ---- */
-  .pie { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 1.1rem; padding: 3rem 1.2rem calc(3rem + env(safe-area-inset-bottom)); background: var(--head); color: var(--muted); text-align: center; border-top: 1px solid var(--line); }
+  .pie { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: .55rem; padding: 1.4rem 1.2rem calc(1.5rem + env(safe-area-inset-bottom)); background: var(--head); color: var(--muted); text-align: center; border-top: 1px solid var(--line); }
   .pie::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .55;
     background-image: radial-gradient(1px 1px at 12% 18%, #fff 99%, transparent), radial-gradient(1px 1px at 72% 9%, #fff 99%, transparent), radial-gradient(1.5px 1.5px at 88% 34%, #fff 99%, transparent), radial-gradient(1px 1px at 28% 62%, #fff 99%, transparent), radial-gradient(1px 1px at 55% 28%, #fff 99%, transparent), radial-gradient(1.5px 1.5px at 6% 80%, #fff 99%, transparent), radial-gradient(1px 1px at 93% 76%, #fff 99%, transparent), radial-gradient(1px 1px at 40% 90%, #fff 99%, transparent); }
   .pie > * { position: relative; }
 
   .firma { margin: 0; }
-  .firma a { display: flex; flex-direction: column; align-items: center; gap: .9rem; color: var(--texto); font-size: 1rem; text-decoration: none; }
-  .firma b { color: var(--titulo); font-weight: 700; }
-  .logo-firma { flex: none; width: 4.5rem; height: 4.5rem; }
+  .firma a { display: flex; flex-direction: column; align-items: center; gap: .35rem; color: var(--muted); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; }
+  .firma a > span { display: flex; flex-direction: column; align-items: center; gap: .1rem; }
+  .firma b { color: var(--titulo); font-size: .88rem; font-weight: 600; letter-spacing: 0; text-transform: none; }
+  .logo-firma { flex: none; width: 2rem; height: 2rem; }
   @media (hover: hover) { .firma a:hover b { color: var(--dorado); } }
   .firma a:focus-visible { outline: 2px solid var(--turquesa); outline-offset: 4px; border-radius: .4rem; }
-  .aviso-precios { margin: 0; max-width: 34ch; color: var(--muted); font-size: .8rem; line-height: 1.4; }
+  .aviso-precios { margin: 0; max-width: 40ch; color: var(--muted); font-size: .7rem; line-height: 1.4; opacity: .85; }
 
   /* Pantallas bajas (móvil en horizontal): menos texto para que nada se pise */
   @media (max-height: 640px) and (orientation: landscape) {
@@ -276,6 +265,7 @@
   <symbol id="i-flecha" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></symbol>
   <symbol id="i-trenes" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="14" rx="3"/><path d="M6 11h12M9 21l1.5-4M15 21l-1.5-4"/><circle cx="9.5" cy="14" r=".6"/><circle cx="14.5" cy="14" r=".6"/></symbol>
   <symbol id="i-maleta" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M9 11v5M15 11v5"/></symbol>
+  <symbol id="i-personas" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="16.5" cy="9" r="2.6"/><path d="M15.5 14.2a4.6 4.6 0 0 1 5.5 4.8"/></symbol>
   <symbol id="i-excursiones" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></symbol>
   <symbol id="i-extras" viewBox="0 0 24 24"><path d="M12 3.5l2.4 5 5.4.6-4 3.7 1.1 5.4L12 15.5l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z"/></symbol>
   <symbol id="i-entradas" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 0 0 4v0a2 2 0 0 1 0 4v2h18v-2a2 2 0 0 1 0-4 2 2 0 0 0 0-4V6H3z"/><path d="M14 6v12" stroke-dasharray="2 2"/></symbol>
@@ -330,13 +320,7 @@
       <!-- Títulos -->
 
       <!-- Cuadrados de cada escena -->
-      <a class="cuadro pase-mini" id="q-viaje" href="#viaje" aria-label="Tu viaje: abrir y editar">
-        <span class="pm-cab"><svg class="ico" aria-hidden="true"><use href="#i-maleta"/></svg><b>Tu viaje</b><small>Embarque</small></span>
-        <span class="pm-ruta"><span class="pm-linea"><small>De</small><strong id="pm-origen">Zaragoza</strong></span><span class="pm-linea"><small>A</small><strong id="pm-destino">Tú eliges</strong><svg class="ico pm-avion" aria-hidden="true"><use href="#i-avion"/></svg></span></span>
-        <span class="pm-datos"><span><small>Ida</small><em id="pm-ida">—</em></span><span><small>Vuelta</small><em id="pm-vuelta">—</em></span><span><small>Viajeros</small><em id="pm-viajeros">2</em></span></span>
-        <span class="pm-corte" aria-hidden="true"></span>
-        <span class="barras" aria-hidden="true"></span>
-      </a>
+      <a class="cuadro" id="q-viaje" href="#viaje"><span class="circulo"><svg class="ico" aria-hidden="true"><use href="#i-maleta"/></svg></span><b>Tu viaje</b><span class="resumen" id="q-resumen"></span></a>
       <a class="cuadro" id="q-vuelos" href="#vuelos"><span class="circulo"><svg class="ico" aria-hidden="true"><use href="#i-avion"/></svg></span><b>Vuelos</b><span class="mini"><span title="Origen"><svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg></span><span title="Destino"><svg class="ico" aria-hidden="true"><use href="#i-bandera"/></svg></span><span title="Fechas"><svg class="ico" aria-hidden="true"><use href="#i-calendario"/></svg></span></span></a>
       <a class="cuadro" id="q-hoteles" href="#hoteles"><span class="circulo"><svg class="ico" aria-hidden="true"><use href="#i-cama"/></svg></span><b>Hoteles</b><span class="mini"><span title="Mapa"><svg class="ico" aria-hidden="true"><use href="#i-mapa"/></svg></span><span title="Precios"><svg class="ico" aria-hidden="true"><use href="#i-precio"/></svg></span><span title="Reserva"><svg class="ico" aria-hidden="true"><use href="#i-llave"/></svg></span></span></a>
       <a class="cuadro" id="q-extras" href="#extras"><span class="circulo"><svg class="ico" aria-hidden="true"><use href="#i-extras"/></svg></span><b>Extras</b>
@@ -375,7 +359,7 @@
 
 
     <p class="firma">
-      <a href="https://jfolivarl.github.io/" target="_blank" rel="noopener"><svg class="logo-firma" viewBox="60 60 1120 1134" aria-hidden="true" focusable="false"><defs><mask id="logo-m-firma" maskUnits="userSpaceOnUse" x="0" y="0" width="1254" height="1254"><rect width="1254" height="1254" fill="#fff"/><rect x="525" y="60" width="200" height="190" fill="#000"/><circle cx="155" cy="627" r="52" fill="#000"/><circle cx="1083" cy="627" r="52" fill="#000"/><circle cx="615" cy="1090" r="52" fill="#000"/></mask></defs><circle cx="619" cy="627" r="464" fill="none" stroke="#FEBB01" stroke-width="24" mask="url(#logo-m-firma)"/><g fill="#FEBB01"><circle cx="155" cy="627" r="38"/><circle cx="1083" cy="627" r="38"/><circle cx="615" cy="1090" r="38"/><path d="M695 238.6H657.7L595.3 144.1V238.6H558V85.4H595.3L657.7 180.3V85.4H695Z"/></g><path d="M780 750 L895 865" stroke="#FEBB01" stroke-width="92" stroke-linecap="round" fill="none"/><circle cx="580" cy="560" r="245" fill="#0f3f7a" stroke="currentColor" stroke-width="42"/><path fill="#FEBB01" fill-rule="evenodd" d="M584 720 L509 600 A95 95 0 1 1 659 600 Z M538 543 a46 46 0 1 0 92 0 a46 46 0 1 0 -92 0 Z"/></svg><span>Diseñado por <b>Juan Felipe Olivar Londoño</b></span></a></p>
+      <a href="https://jfolivarl.github.io/" target="_blank" rel="noopener"><svg class="logo-firma" viewBox="60 60 1120 1134" aria-hidden="true" focusable="false"><defs><mask id="logo-m-firma" maskUnits="userSpaceOnUse" x="0" y="0" width="1254" height="1254"><rect width="1254" height="1254" fill="#fff"/><rect x="525" y="60" width="200" height="190" fill="#000"/><circle cx="155" cy="627" r="52" fill="#000"/><circle cx="1083" cy="627" r="52" fill="#000"/><circle cx="615" cy="1090" r="52" fill="#000"/></mask></defs><circle cx="619" cy="627" r="464" fill="none" stroke="#FEBB01" stroke-width="24" mask="url(#logo-m-firma)"/><g fill="#FEBB01"><circle cx="155" cy="627" r="38"/><circle cx="1083" cy="627" r="38"/><circle cx="615" cy="1090" r="38"/><path d="M695 238.6H657.7L595.3 144.1V238.6H558V85.4H595.3L657.7 180.3V85.4H695Z"/></g><path d="M780 750 L895 865" stroke="#FEBB01" stroke-width="92" stroke-linecap="round" fill="none"/><circle cx="580" cy="560" r="245" fill="#0f3f7a" stroke="currentColor" stroke-width="42"/><path fill="#FEBB01" fill-rule="evenodd" d="M584 720 L509 600 A95 95 0 1 1 659 600 Z M538 543 a46 46 0 1 0 92 0 a46 46 0 1 0 -92 0 Z"/></svg><span>Diseñado por<b>Juan Felipe Olivar Londoño</b></span></a></p>
     <p class="aviso-precios">Los precios y la disponibilidad se confirman en la web de cada proveedor.</p>
   </footer>
 </main>
@@ -723,20 +707,28 @@
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
     return m ? { d: Number(m[3]), mes: MESES[Number(m[2]) - 1] } : null;
   }
-  /* La ficha «Tu viaje» como tarjeta de embarque: origen, destino, fechas y viajeros */
+  /* Una línea del resumen: icono + texto (en gris si aún no hay dato) */
+  function lineaResumen(icono, texto, vacio) {
+    var linea = document.createElement('span');
+    linea.className = 'dato' + (vacio ? ' vacio' : '');
+    linea.innerHTML = '<svg class="ico" aria-hidden="true"><use href="#i-' + icono + '"/></svg><span></span>';
+    linea.lastChild.textContent = texto;
+    return linea;
+  }
   function pintarResumen() {
     var b = null;
     try { b = JSON.parse(localStorage.getItem('buscador-viajes-busqueda')); } catch (e) { b = null; }
     b = b || {};
     var ida = fechaCorta(b.entrada), vuelta = fechaCorta(b.salida);
+    var fechas = ida && vuelta ? (ida.mes === vuelta.mes ? ida.d + '–' + vuelta.d + ' ' + ida.mes : ida.d + ' ' + ida.mes + ' – ' + vuelta.d + ' ' + vuelta.mes) : '';
+    var adultos = Number(b.adultos) || 2;
     var ninos = (String(b.ninos || '').match(/\d+/g) || []).length;
-    document.getElementById('pm-origen').textContent = b.origen || 'Zaragoza';
-    var destino = document.getElementById('pm-destino');
-    destino.textContent = b.destino || 'Tú eliges';
-    destino.classList.toggle('largo', destino.textContent.length > 13);
-    document.getElementById('pm-ida').textContent = ida ? ida.d + ' ' + ida.mes : '—';
-    document.getElementById('pm-vuelta').textContent = vuelta ? vuelta.d + ' ' + vuelta.mes : '—';
-    document.getElementById('pm-viajeros').textContent = String((Number(b.adultos) || 2) + ninos);
+    var viajeros = b.destino ? adultos + (adultos === 1 ? ' adulto' : ' adultos') + (ninos ? ', ' + ninos + (ninos === 1 ? ' niño' : ' niños') : '') : '';
+    document.getElementById('q-resumen').replaceChildren(
+      lineaResumen('pin', b.destino || 'Destino', !b.destino),
+      lineaResumen('calendario', fechas || 'Fechas', !fechas),
+      lineaResumen('personas', viajeros || 'Viajeros', !viajeros)
+    );
   }
   var pie = document.getElementById('pie');
   if ('IntersectionObserver' in window) {

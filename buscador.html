@@ -80,8 +80,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://geocoding-api.open-meteo.com">
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="leaflet.css?v=20261216i">
-  <link rel="stylesheet" href="style.css?v=20261216i">
+  <link rel="stylesheet" href="leaflet.css?v=20261216j">
+  <link rel="stylesheet" href="style.css?v=20261216j">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -129,11 +129,15 @@
 <section class="vista wrap" data-vista="viaje" aria-labelledby="t-viaje" hidden>
   <div class="banner">
     <span class="banner-ico" aria-hidden="true"><svg class="ico"><use href="#i-maleta"/></svg></span>
-    <p><b id="t-viaje">Tu viaje</b>Pon destino, fechas y viajeros una sola vez: Vuelos, Hoteles y Extras salen ya con estos datos. Debajo, lo práctico del destino.</p>
+    <p><b id="t-viaje">Tu viaje</b>Rellena tu tarjeta una sola vez: Vuelos, Hoteles y Extras salen ya buscados. Debajo, lo práctico del destino.</p>
   </div>
-  <form class="tarjeta busqueda" id="form-viaje" autocomplete="off" novalidate>
-    <div class="fila">
+  <!-- El formulario es la tarjeta de embarque: se rellena directamente -->
+  <form class="tarjeta busqueda pase-form" id="form-viaje" autocomplete="off" novalidate>
+    <div class="pase-cab"><svg class="ico" aria-hidden="true"><use href="#i-maleta"/></svg><b>Tarjeta de embarque</b><span>Buscador de viajes</span></div>
+    <div class="pase-cuerpo">
+    <div class="fila pase-ruta">
       <label class="campo"><span>Origen</span><input data-campo="origen" list="destinos" placeholder="ej. Zaragoza" enterkeyhint="next"></label>
+      <svg class="ico pase-vuelo" aria-hidden="true"><use href="#i-avion"/></svg>
       <label class="campo"><span>Destino</span><input data-campo="destino" list="destinos" placeholder="ej. Tenerife" enterkeyhint="next"></label>
     </div>
     <div class="fila fechas">
@@ -146,10 +150,15 @@
       <div class="campo campo-paso" role="group" aria-label="Habitaciones"><span>Habitaciones</span><div class="contador"><button type="button" data-paso="-1" aria-label="Quitar una habitación">−</button><input data-campo="habitaciones" type="number" min="1" max="9" value="1" inputmode="numeric" aria-label="Habitaciones"><button type="button" data-paso="1" aria-label="Añadir una habitación">+</button></div></div>
     </div>
     <p class="aviso" data-aviso role="status"></p>
-    <a class="cta" href="#vuelos"><svg class="ico" aria-hidden="true"><use href="#i-avion"/></svg>Ver vuelos</a>
-    <div class="ir-a">
-      <a class="pill" href="#hoteles"><svg class="ico" aria-hidden="true"><use href="#i-cama"/></svg>Ver hoteles</a>
-      <a class="pill" href="#extras"><svg class="ico" aria-hidden="true"><use href="#i-extras"/></svg>Ver extras</a>
+    </div>
+    <div class="pase-corte" aria-hidden="true"></div>
+    <div class="pase-talon">
+      <a class="cta" href="#vuelos"><svg class="ico" aria-hidden="true"><use href="#i-avion"/></svg>Ver vuelos</a>
+      <div class="ir-a">
+        <a class="pill" href="#hoteles"><svg class="ico" aria-hidden="true"><use href="#i-cama"/></svg>Ver hoteles</a>
+        <a class="pill" href="#extras"><svg class="ico" aria-hidden="true"><use href="#i-extras"/></svg>Ver extras</a>
+      </div>
+      <span class="barras" aria-hidden="true"></span>
     </div>
   </form>
 
@@ -243,7 +252,7 @@
   <button type="button" class="pill" id="cookies-ok">Entendido</button>
 </div>
 
-<script src="leaflet.js?v=20261216i"></script>
-<script src="main.js?v=20261216i"></script>
+<script src="leaflet.js?v=20261216j"></script>
+<script src="main.js?v=20261216j"></script>
 </body>
 </html>
