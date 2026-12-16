@@ -219,8 +219,45 @@
   .fuera { display: inline-flex; align-items: center; gap: .3rem; color: var(--turquesa); font-size: .85rem; text-decoration: none; padding: .4rem; }
   .visor iframe { flex: 1; width: 100%; border: 0; background: var(--bg); }
 
-  .pie { background: var(--head); color: var(--muted); text-align: center; padding: 2.5rem 1.2rem 3.5rem; font-size: .88rem; border-top: 1px solid var(--line); }
-  .pie a { color: var(--turquesa); }
+  /* ---- Final: cielo de noche con la ruta del avión y la tarjeta de embarque ---- */
+  .pie { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 1.1rem; padding: 3rem 1.2rem calc(3rem + env(safe-area-inset-bottom)); background: var(--head); color: var(--muted); text-align: center; border-top: 1px solid var(--line); }
+  .pie::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .55;
+    background-image: radial-gradient(1px 1px at 12% 18%, #fff 99%, transparent), radial-gradient(1px 1px at 72% 9%, #fff 99%, transparent), radial-gradient(1.5px 1.5px at 88% 34%, #fff 99%, transparent), radial-gradient(1px 1px at 28% 62%, #fff 99%, transparent), radial-gradient(1px 1px at 55% 28%, #fff 99%, transparent), radial-gradient(1.5px 1.5px at 6% 80%, #fff 99%, transparent), radial-gradient(1px 1px at 93% 76%, #fff 99%, transparent), radial-gradient(1px 1px at 40% 90%, #fff 99%, transparent); }
+  .pie > * { position: relative; }
+  .ruta { width: min(36rem, 100%); height: auto; overflow: visible; }
+  .ruta-arco { fill: none; stroke: var(--dorado); stroke-width: 1.5; stroke-dasharray: 2 9; stroke-linecap: round; opacity: .8; }
+  .ruta-punto { fill: var(--dorado); }
+  .ruta-avion { color: var(--titulo); fill: none; stroke: currentColor; stroke-width: 1.4; }
+
+  .pase { width: min(26rem, 100%); text-align: left; color: var(--texto); background: rgba(23, 45, 67, .7); border: 1px solid rgba(214, 173, 85, .45); border-radius: 1.3rem; box-shadow: 0 18px 50px rgba(0, 0, 0, .45); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); overflow: hidden;
+    opacity: 0; transform: translateY(1.5rem); transition: opacity .8s ease .2s, transform .8s ease .2s; }
+  .pie.visible .pase { opacity: 1; transform: none; }
+  .pase-cab { display: flex; align-items: center; gap: .55rem; padding: .8rem 1.1rem; background: var(--acento); color: #fff; }
+  .pase-cab .ico { width: 1.15rem; height: 1.15rem; }
+  .pase-cab b { font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; }
+  .pase-cab span { margin-left: auto; font-size: .78rem; opacity: .85; }
+  .pase-ruta { display: flex; align-items: center; gap: .8rem; padding: 1.1rem 1.1rem .6rem; }
+  .pase-ruta > div { flex: 1; min-width: 0; }
+  .pase-ruta .der { text-align: right; }
+  .pase small, .pase dt { display: block; color: var(--muted); font-size: .7rem; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; }
+  .pase-ruta strong { display: block; color: var(--titulo); font-size: clamp(1.3rem, 5.5vw, 1.75rem); line-height: 1.15; overflow-wrap: break-word; }
+  .pase-vuelo { flex: none; width: 1.6rem; height: 1.6rem; color: var(--dorado); transform: rotate(90deg); }
+  .pase-datos { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; margin: 0; padding: .4rem 1.1rem 1rem; }
+  .pase-datos dd { margin: .15rem 0 0; color: var(--titulo); font-weight: 500; font-size: .95rem; }
+  .pase-corte { position: relative; height: 0; margin: 0 1.1rem; border-top: 2px dashed rgba(232, 238, 244, .25); }
+  .pase-corte::before, .pase-corte::after { content: ""; position: absolute; top: -.75rem; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--head); }
+  .pase-corte::before { left: -1.95rem; } .pase-corte::after { right: -1.95rem; }
+  .pase-pie { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.1rem 1.1rem; }
+  .pase-boton { display: inline-flex; align-items: center; gap: .45rem; min-height: 2.75rem; padding: .5rem 1.2rem; border-radius: 999px; background: var(--dorado); color: var(--head); font-weight: 700; text-decoration: none; transition: transform .15s ease; }
+  .pase-boton .ico { width: 1.1rem; height: 1.1rem; }
+  .pase-boton:active, .pase-boton.pulsado { transform: scale(.94); }
+  .pase-boton:focus-visible { outline: 2px solid var(--turquesa); outline-offset: 3px; }
+  .barras { flex: 1; max-width: 9rem; height: 2.4rem; opacity: .8; background: repeating-linear-gradient(90deg, var(--titulo) 0 2px, transparent 2px 4px, var(--titulo) 4px 5px, transparent 5px 8px, var(--titulo) 8px 11px, transparent 11px 13px); }
+  @media (max-width: 380px) { .pase-cab span { display: none; } .pase-datos { gap: .4rem; } }
+  .firma { margin: .6rem 0 0; color: var(--texto); font-size: .95rem; }
+  .firma a { color: var(--dorado); font-weight: 500; text-decoration: none; border-bottom: 1px solid rgba(214, 173, 85, .5); }
+  .aviso-precios { margin: 0; max-width: 34ch; color: var(--muted); font-size: .8rem; line-height: 1.4; }
+  @media (prefers-reduced-motion: reduce) { .pase { opacity: 1; transform: none; transition: none; } }
 
   /* Pantallas bajas (móvil en horizontal): menos texto para que nada se pise */
   @media (max-height: 640px) and (orientation: landscape) {
@@ -346,7 +383,43 @@
     </div>
   </div>
 
-  <footer class="pie"><p>Hecho por <a href="https://jfolivarl.github.io/" target="_blank" rel="noopener">Juan Felipe Olivar Londoño</a> · Los precios se confirman en la web de cada proveedor.</p></footer>
+  <!-- Final: tarjeta de embarque con tu viaje, firma y aviso de precios -->
+  <footer class="pie" id="pie">
+    <svg class="ruta" viewBox="0 0 600 110" aria-hidden="true">
+      <path class="ruta-arco" d="M30 95 Q300 -25 570 95"/>
+      <circle class="ruta-punto" cx="30" cy="95" r="4"/><circle class="ruta-punto" cx="570" cy="95" r="4"/>
+      <g class="ruta-avion" transform="translate(30 95)">
+        <use href="#i-avion" x="-14" y="-14" width="28" height="28" transform="rotate(90)"/>
+        <animateMotion id="vuelo-final" begin="indefinite" dur="6s" fill="freeze" rotate="auto" calcMode="spline" keyTimes="0;1" keySplines=".45 0 .55 1" path="M0 0 Q270 -120 540 0"/>
+      </g>
+    </svg>
+
+    <article class="pase" aria-labelledby="pase-tit">
+      <header class="pase-cab">
+        <svg class="ico" aria-hidden="true"><use href="#i-maleta"/></svg>
+        <b id="pase-tit">Tarjeta de embarque</b>
+        <span>Buscador de viajes</span>
+      </header>
+      <div class="pase-ruta">
+        <div><small>Origen</small><strong id="pase-origen">Zaragoza</strong></div>
+        <svg class="ico pase-vuelo" aria-hidden="true"><use href="#i-avion"/></svg>
+        <div class="der"><small>Destino</small><strong id="pase-destino">Tú eliges</strong></div>
+      </div>
+      <dl class="pase-datos">
+        <div><dt>Pasajeros</dt><dd id="pase-viajeros">—</dd></div>
+        <div><dt>Salida</dt><dd id="pase-fecha">Cuando quieras</dd></div>
+        <div><dt>Asiento</dt><dd>Ventanilla</dd></div>
+      </dl>
+      <div class="pase-corte" aria-hidden="true"></div>
+      <div class="pase-pie">
+        <a class="pase-boton" href="#viaje"><svg class="ico" aria-hidden="true"><use href="#i-maleta"/></svg>Embarcar</a>
+        <span class="barras" aria-hidden="true"></span>
+      </div>
+    </article>
+
+    <p class="firma">Diseñado y desarrollado por <a href="https://jfolivarl.github.io/" target="_blank" rel="noopener">Juan Felipe Olivar Londoño</a></p>
+    <p class="aviso-precios">Los precios y la disponibilidad se confirman en la web de cada proveedor.</p>
+  </footer>
 </main>
 
 <!-- El buscador, dentro de la página -->
@@ -658,6 +731,7 @@
     document.body.style.overflow = '';
     window.scrollTo(0, scrollGuardado);
     pintarResumen();
+    pintarPase();
     if (ultimoFoco) ultimoFoco.focus({ preventScroll: true });
     alScroll();
   }
@@ -716,7 +790,34 @@
       lineaResumen('personas', viajeros || 'Viajeros', !viajeros)
     );
   }
+  /* La tarjeta de embarque del final, con lo que llevas buscado */
+  function pintarPase() {
+    var b = null;
+    try { b = JSON.parse(localStorage.getItem('buscador-viajes-busqueda')); } catch (e) { b = null; }
+    b = b || {};
+    var ida = fechaCorta(b.entrada);
+    var adultos = Number(b.adultos) || 2;
+    var ninos = (String(b.ninos || '').match(/\d+/g) || []).length;
+    document.getElementById('pase-origen').textContent = b.origen || 'Zaragoza';
+    document.getElementById('pase-destino').textContent = b.destino || 'Tú eliges';
+    document.getElementById('pase-fecha').textContent = ida ? ida.d + ' ' + ida.mes : 'Cuando quieras';
+    document.getElementById('pase-viajeros').textContent = String(adultos + ninos);
+  }
+  var pie = document.getElementById('pie');
+  /* El avión cruza la ruta una vez; con movimiento reducido, aparece ya en destino */
+  function volarAvion() {
+    var vuelo = document.getElementById('vuelo-final');
+    if (reducido) { vuelo.parentNode.setAttribute('transform', 'translate(570 95)'); return; }
+    if (vuelo.beginElement) vuelo.beginElement();
+  }
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (entradas, obs) {
+      if (entradas[0].isIntersecting) { pie.classList.add('visible'); volarAvion(); obs.disconnect(); }
+    }, { threshold: 0.25 }).observe(pie);
+  } else { pie.classList.add('visible'); volarAvion(); }
   window.addEventListener('storage', pintarResumen);
+  window.addEventListener('storage', pintarPase);
+  pintarPase();
   pintarResumen();
 
   /* ---- Volver al recorrido desde el buscador abierto aparte: se guarda por dónde ibas ---- */
