@@ -43,25 +43,6 @@
   /** Etiqueta de campaña para distinguir en Stay22 las visitas de esta web. */
   const STAY22_CAMPANA = 'buscador-de-viajes';
 
-  /**
-   * Aspecto del mapa de Stay22 con los colores de la marca: mapa oscuro,
-   * botones y precios en turquesa, chincheta dorada. La búsqueda ya se hace
-   * con el formulario propio, así que se oculta la barra de búsqueda del mapa.
-   */
-  const STAY22_ESTILO = {
-    mapstyle: 'dark',
-    maincolor: '14808A',
-    hotelscolor: '14808A',
-    hotelsfontcolor: 'FFFFFF',
-    rentalscolor: '127A83',
-    chpincolor: 'D6AD55',
-    chpinfontcolor: '172D43',
-    bordercolor: '27405A',
-    loadingbarcolor: 'D6AD55',
-    fontcolor: '172D43',
-    hidesearchbar: 'true',
-    hidesettings: 'true'
-  };
 
   /** Pantallas disponibles; coinciden con el hash de la URL (#vuelos, …). */
   const VISTAS = ['viaje', 'vuelos', 'hoteles', 'extras'];
@@ -394,7 +375,7 @@
 
     // El mapa de hoteles solo se carga cuando se va a ver.
     if (vista === 'hoteles') pintarHoteles();
-    if (vista === 'extras') window.requestAnimationFrame(ajustarMapaDestino);
+    if (vista === 'viaje') window.requestAnimationFrame(ajustarMapaDestino);
   }
 
   /** Fecha de hoy en la cabecera («jueves, 10 de diciembre»). */
@@ -430,7 +411,7 @@
    * @param {?{latitude: number, longitude: number, name: string}} geo
    */
   function enlaceMapaStay22(b, geo) {
-    const q = new URLSearchParams({ aid: STAY22_AID, campaign: STAY22_CAMPANA, adults: String(b.adultos), ...STAY22_ESTILO });
+    const q = new URLSearchParams({ aid: STAY22_AID, campaign: STAY22_CAMPANA, adults: String(b.adultos) });
     if (geo) {
       q.set('lat', String(geo.latitude));
       q.set('lng', String(geo.longitude));

@@ -65,17 +65,18 @@ dentro se cambian en **Travelpayouts › White Label › Design**:
 
 ### Mapas y fechas compartidas
 
-- **Mapa del destino (Extras):** Leaflet (`leaflet.js`, `leaflet.css`, licencia en `LICENSE-leaflet.txt`), con el mismo aspecto que el visor de viajes: fondo gris oscuro de Esri teñido de azul o satélite, botones redondos y chincheta turquesa. En móvil se mueve con dos dedos para no atrapar el scroll.
-- **Mapa de hoteles (Stay22):** se carga con los colores de la marca (`STAY22_ESTILO` en `main.js`): mapa oscuro, precios en turquesa, chincheta dorada y sin la barra de búsqueda propia (la búsqueda la hace el formulario).
+- **Mapa del destino (Tu viaje, en la ficha «Tu destino»):** Leaflet (`leaflet.js`, `leaflet.css`, licencia en `LICENSE-leaflet.txt`), con el mismo aspecto que el visor de viajes: fondo gris oscuro de Esri teñido de azul o satélite, botones redondos y chincheta turquesa. En móvil se mueve con dos dedos para no atrapar el scroll.
+- **Mapa de hoteles (Stay22):** se carga con sus parámetros básicos (destino, fechas y viajeros). Los de color y estilo dejaron el mapa en blanco («Hello World!»), así que no se usan.
 - **Del vuelo a Hoteles y Extras:** al buscar un vuelo, el widget pone `?flightSearch=…` en la URL; de ahí salen destino, fechas de ida y vuelta y adultos para Hoteles y Extras. Se pueden cambiar a mano después.
 
 ## Qué hace
 
 | Pantalla | Contenido | Origen de los datos |
 |---|---|---|
+| **Tu viaje** | Origen, destino, fechas y viajeros para todo el buscador. Debajo, la ficha del destino: hora local, duración, moneda y cambio del día, tiempo, festivos y mapa. | Open-Meteo, Frankfurter (BCE), Nager.Date, Esri y OpenStreetMap |
 | **Vuelos** | Buscador y resultados con precios de aerolíneas y agencias, dentro de la página. La compra se completa en la web del vendedor. | Travelpayouts · White Label (widget 25626) |
 | **Hoteles** | Destino, fechas, adultos, edades de los niños y habitaciones. Mapa con hoteles y apartamentos y su precio, y botón «Comparar en Booking» con la misma búsqueda. | Stay22 (AID `jfolivarl`), Booking |
-| **Extras** | Ficha del destino: hora local, duración, moneda y cambio del día, tiempo, festivos y mapa. Mosaico con el logo de cada proveedor: trenes (Renfe, RailClick), excursiones (Civitatis, GetYourGuide) y entradas (Ticketmaster). | Open-Meteo, Frankfurter (BCE), Nager.Date, OpenStreetMap y webs de cada proveedor |
+| **Extras** | Destino y fechas, y el mosaico con el logo de cada proveedor: trenes (Renfe, RailClick), excursiones (Civitatis, GetYourGuide) y entradas (Ticketmaster). | Webs de cada proveedor |
 
 Hoteles y Extras comparten destino y fechas: lo que se escribe en una pantalla
 aparece en la otra. Vuelos tiene su propio formulario, el de Travelpayouts.

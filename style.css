@@ -183,7 +183,7 @@ button { cursor: pointer; }
 .datos { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.375rem, 1fr)); gap: .6rem; }
 .dato { min-width: 0; padding: .65rem .85rem; background: var(--surface); border: 1px solid var(--line); border-radius: .875rem; }
 .dato span, .dia span { display: block; font-size: .75rem; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
-.dato b { display: block; margin-top: .1rem; color: var(--titulo); font-size: 1.15rem; overflow-wrap: anywhere; }
+.dato b { display: block; margin-top: .1rem; color: var(--titulo); font-size: 1.15rem; overflow-wrap: break-word; hyphens: auto; }
 .dato small { display: block; color: var(--acento-texto); font-size: .85rem; }
 
 h4.sub { display: flex; align-items: center; gap: .5rem; margin: 1.3rem 0 .6rem; font-size: 1rem; }
@@ -229,6 +229,10 @@ h4.sub::before { content: ""; flex: none; width: .5rem; height: .5rem; border-ra
 /* Dentro del widget, controles en claro (como sus propias tarjetas blancas):
    sin esto heredan el modo oscuro de la página y salen negros */
 .widget-vuelos > div { color-scheme: light; }
+/* Texto de los campos del widget en el azul de la marca: salía gris muy claro sobre blanco */
+.widget-vuelos #tpwl-search input,
+.widget-vuelos #tpwl-search select { color: #172D43; -webkit-text-fill-color: #172D43; opacity: 1; }
+.widget-vuelos #tpwl-search input::placeholder { color: #5b6b7b; -webkit-text-fill-color: #5b6b7b; }
 
 /* Nota «fechas tomadas de tu vuelo» en Hoteles y Extras */
 .nota-vuelo { display: flex; align-items: center; gap: .45rem; margin-top: .7rem; padding: .45rem .75rem; border: 1px solid rgba(214, 173, 85, .45); border-radius: .9rem; color: var(--dorado); font-size: .82rem; width: fit-content; max-width: 100%; }
