@@ -173,6 +173,7 @@
   /* Ventana con el buscador dentro de la página */
   .visor { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; background: var(--head); }
   .visor[hidden] { display: none; }
+  .visor:focus { outline: none; }
   .visor-cab { display: flex; align-items: center; gap: .5rem; padding: .6rem .8rem; border-bottom: 1px solid var(--line); background: var(--head); }
   .visor-tit { flex: 1; color: var(--titulo); font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cerrar { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 1px solid rgba(255,255,255,.28); background: transparent; }
@@ -291,7 +292,7 @@
 </main>
 
 <!-- El buscador, dentro de la página -->
-<div class="visor" id="visor" role="dialog" aria-modal="true" aria-label="Buscador de viajes" hidden>
+<div class="visor" id="visor" role="dialog" aria-modal="true" aria-label="Buscador de viajes" tabindex="-1" hidden>
   <div class="visor-cab">
     <b class="visor-tit" id="visor-tit">Buscador de viajes</b>
     <a class="fuera" id="fuera" href="buscador.html" target="_blank" rel="noopener">Pestaña nueva <svg class="ico" aria-hidden="true"><use href="#i-flecha"/></svg></a>
@@ -571,7 +572,8 @@
       ultimoFoco = document.activeElement;
       visor.hidden = false;
       document.body.style.overflow = 'hidden';
-      document.getElementById('cerrar').focus();
+      /* El foco va al panel (no al botón) para que no salga el anillo de foco al abrir */
+      visor.focus();
     }
   }
 
