@@ -171,13 +171,9 @@
   /* Barra fija con las tres opciones */
   .dock {
     position: absolute; z-index: 30; left: 50%; bottom: 1rem; transform: translateX(-50%);
-    display: flex; align-items: center; gap: .55rem;
+    display: flex; gap: .3rem; padding: .3rem; border-radius: 999px; background: rgba(11,23,34,.9); border: 1px solid var(--line); box-shadow: 0 6px 24px rgba(0,0,0,.3);
     opacity: 0; visibility: hidden;
   }
-  /* Barra de Vuelos, Hoteles y Extras, y a su lado la bolita de Tu viaje */
-  .dock-barra { display: flex; gap: .3rem; padding: .3rem; border-radius: 999px; background: rgba(11,23,34,.9); border: 1px solid var(--line); box-shadow: 0 6px 24px rgba(0,0,0,.3); }
-  .pill.bola { flex: none; justify-content: center; width: 3.35rem; height: 3.35rem; padding: 0; background: rgba(11,23,34,.9); border: 1px solid var(--line); box-shadow: 0 6px 24px rgba(0,0,0,.3); }
-  .pill.bola .ico { width: 1.3rem; height: 1.3rem; }
   .pill {
     display: inline-flex; align-items: center; gap: .4rem; min-height: 2.6rem; padding: .45rem 1rem; border-radius: 999px;
     font-size: .95rem; font-weight: 500; text-decoration: none; white-space: nowrap;
@@ -191,7 +187,13 @@
   .cuadro:active > *, .cuadro.pulsado > * { transform: scale(.93); }
   .cuadro.pulsado { border-color: var(--dorado); background: rgba(23, 45, 67, .75); }
   .pill[aria-current="true"] { background: var(--acento); color: #fff; }
-  .pill.bola[aria-current="true"] { border-color: var(--acento); }
+  /* Bolita de Tu viaje, arriba a la derecha junto a la barra de progreso */
+  .top-der { display: flex; align-items: center; gap: .8rem; }
+  .bolita { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 1px solid var(--dorado); color: var(--dorado); background: rgba(11,23,34,.6); transition: transform .15s ease, background-color .2s ease, color .2s ease; }
+  .bolita .ico { width: 1.2rem; height: 1.2rem; }
+  .bolita[aria-current="true"], .bolita.pulsado { background: var(--acento); border-color: var(--acento); color: #fff; }
+  .bolita:active, .bolita.pulsado { transform: scale(.92); }
+  .bolita:focus-visible { outline: 2px solid var(--turquesa); outline-offset: 2px; }
   @media (hover: hover) { .pill:hover { border-color: var(--turquesa); } }
 
   /* Pantalla final: los tres cuadrados */
@@ -240,8 +242,8 @@
     #t-pista { bottom: 1rem; }
   }
   /* Móvil: cuatro botones en el dock, más ajustados */
-  @media (max-width: 420px) { .dock { gap: .4rem; } .dock-barra { gap: .15rem; padding: .25rem; } .pill { gap: .3rem; padding: .4rem .7rem; font-size: .9rem; } .pill.bola { width: 3.1rem; height: 3.1rem; } }
-  @media (max-width: 360px) { .pill { padding: .4rem .5rem; font-size: .84rem; } .pill:not(.bola) .ico { display: none; } .pill.bola { width: 2.9rem; height: 2.9rem; } .brand b { font-size: .92rem; } }
+  @media (max-width: 420px) { .dock { gap: .15rem; padding: .25rem; } .pill { gap: .3rem; padding: .4rem .75rem; font-size: .9rem; } .barra { width: 4rem; } }
+  @media (max-width: 360px) { .pill { padding: .4rem .55rem; font-size: .85rem; } .pill .ico { display: none; } .brand b { font-size: .92rem; } .barra { width: 3rem; } .top-der { gap: .6rem; } .brand b { font-size: .92rem; } }
 
   @media (prefers-reduced-motion: reduce) { * { transition: none; } }
 </style>
@@ -269,7 +271,10 @@
 
 <header class="top" id="top">
   <a class="brand" href="#inicio"><svg class="logo-svg" viewBox="60 60 1120 1134" width="60" height="60" aria-hidden="true" focusable="false"><defs><mask id="logo-m" maskUnits="userSpaceOnUse" x="0" y="0" width="1254" height="1254"><rect width="1254" height="1254" fill="#fff"/><rect x="525" y="60" width="200" height="190" fill="#000"/><circle cx="155" cy="627" r="52" fill="#000"/><circle cx="1083" cy="627" r="52" fill="#000"/><circle cx="615" cy="1090" r="52" fill="#000"/></mask></defs><circle cx="619" cy="627" r="464" fill="none" stroke="#FEBB01" stroke-width="24" mask="url(#logo-m)"/><g fill="#FEBB01"><circle cx="155" cy="627" r="38"/><circle cx="1083" cy="627" r="38"/><circle cx="615" cy="1090" r="38"/><path d="M695 238.6H657.7L595.3 144.1V238.6H558V85.4H595.3L657.7 180.3V85.4H695Z"/></g><path d="M780 750 L895 865" stroke="#FEBB01" stroke-width="92" stroke-linecap="round" fill="none"/><circle cx="580" cy="560" r="245" fill="#0f3f7a" stroke="currentColor" stroke-width="42"/><path fill="#FEBB01" fill-rule="evenodd" d="M584 720 L509 600 A95 95 0 1 1 659 600 Z M538 543 a46 46 0 1 0 92 0 a46 46 0 1 0 -92 0 Z"/></svg><b>Buscador de viajes</b></a>
-  <div class="barra" aria-hidden="true"><i id="barra"></i></div>
+  <div class="top-der">
+    <div class="barra" aria-hidden="true"><i id="barra"></i></div>
+    <a class="bolita" href="#viaje" data-op="viaje" aria-label="Tu viaje" title="Tu viaje"><svg class="ico" aria-hidden="true"><use href="#i-maleta"/></svg></a>
+  </div>
 </header>
 
 <main id="inicio">
@@ -334,12 +339,9 @@
         <svg class="flecha" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
       </div>
       <nav class="dock" id="dock" aria-label="Opciones del buscador">
-        <a class="pill bola" data-op="viaje" href="#viaje" aria-label="Tu viaje" title="Tu viaje"><svg class="ico" aria-hidden="true"><use href="#i-maleta"/></svg></a>
-        <span class="dock-barra">
         <a class="pill" data-op="vuelos" href="#vuelos"><svg class="ico" aria-hidden="true"><use href="#i-avion"/></svg>Vuelos</a>
         <a class="pill" data-op="hoteles" href="#hoteles"><svg class="ico" aria-hidden="true"><use href="#i-cama"/></svg>Hoteles</a>
         <a class="pill" data-op="extras" href="#extras"><svg class="ico" aria-hidden="true"><use href="#i-extras"/></svg>Extras</a>
-        </span>
       </nav>
     </div>
   </div>
@@ -430,7 +432,7 @@
   };
 
   var tramos = [[0.12, 0.29, 'viaje'], [0.29, 0.56, 'vuelos'], [0.56, 0.74, 'hoteles'], [0.74, 0.88, 'extras']];
-  var dockPills = Array.prototype.slice.call(document.querySelectorAll('#dock .pill'));
+  var dockPills = Array.prototype.slice.call(document.querySelectorAll('#dock .pill, .bolita'));
   var pulsables = ['q-viaje', 'q-vuelos', 'q-hoteles', 'q-extras', 't-final'];
 
   var lista = Object.keys(guion).map(function (id) {
@@ -530,7 +532,7 @@
         var o = valor(d.o, p);
         d.nodo.style.opacity = o.toFixed(3);
         if (pulsables.indexOf(d.id) > -1) d.nodo.classList.toggle('activo', o > 0.6);
-        if (d.id === 'dock') d.nodo.style.visibility = o < 0.02 ? 'hidden' : 'visible';
+        if (d.id === 'dock' || d.id === 'top') d.nodo.style.visibility = o < 0.02 ? 'hidden' : 'visible';
       }
       if (d.r) d.nodo.style.borderRadius = valor(d.r, p).toFixed(1) + 'px';
       if (d.b) d.nodo.style.filter = 'brightness(' + valor(d.b, p).toFixed(3) + ')';
