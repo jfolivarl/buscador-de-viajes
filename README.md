@@ -5,9 +5,56 @@ Reúne en una sola página la consulta de un viaje: vuelos y alojamiento con
 precios dentro de la propia web, información práctica del destino y accesos
 directos a los proveedores que uso a diario.
 
-**Web:** https://jfolivarl.github.io/buscador-de-viajes/
+**Web:** https://jfolivarl.github.io/buscador-de-viajes/ (portada)
+**Buscador directo:** https://jfolivarl.github.io/buscador-de-viajes/buscador.html
 
 ---
+
+## Portada (`index.html`)
+
+Recorrido que avanza con el scroll, como un vídeo: una ventanilla minimalista (dibujada
+en SVG, nítida a cualquier tamaño) sube la persiana con el logo, la cámara atraviesa la ventanilla, sale a la costa y baja hasta la playa y sigue a montaña
+y desierto, hasta «¿A dónde vamos?». En cada escena hay un cuadrado de Vuelos,
+Hoteles o Extras y una barra fija abajo con los tres; al pulsarlos se abre
+`buscador.html` en un panel dentro de la misma página.
+
+- Las direcciones `#vuelos`, `#hoteles` y `#extras` de la portada abren ese panel,
+  así que los enlaces antiguos siguen funcionando. Atrás y Escape lo cierran.
+- Imágenes en WebP, cada una en tres tamaños (`-1920`, `-2560`, `-3840`):
+  descenso en dos fotos (`escena-1a-vista`: nubes y bahía vistas por la ventanilla;
+  `escena-1m-costa`: costa con nubes más cerca), playa, montaña, desierto y noche. Cada pantalla
+  descarga solo el tamaño que necesita. Para cambiar una, convierte la foto 4K a
+  esos tres anchos con el mismo nombre. `og-portada.jpg` es la imagen al compartir.
+- En el móvil en vertical, cada foto del descenso tiene un punto de la playa (`OBJETIVOS`
+  en el script): todas se colocan para que ese punto caiga en el mismo sitio de la pantalla
+  y el zoom va hacia él, así la bajada parece una sola. En tablet y mayores, encuadre normal.
+- Inicio: en vertical, una ventanilla; en horizontal (tablet, ordenador, tele, móvil girado), tres.
+- Nubes recortadas con fondo transparente: `nubes-densas.webp` (muchas nubes al abrir la
+  ventanilla, que se apartan al bajar) y `nubes-paso.webp` (centro despejado, pasan por los lados).
+- Ambiente sutil con paralaje: tres jirones de niebla en la montaña, uno junto a la cumbre en la
+  playa (con zoom suave hacia la montaña) y destello de sol tipo objetivo de cámara en el desierto
+  (`colocarAmbiente` los coloca sobre la foto).
+- El guion sigue al scroll con un poco de inercia y curvas suaves, para que todo se mueva con naturalidad.
+- La animación está en el objeto `guion` del script de `index.html`: cada elemento
+  tiene puntos clave `[progreso del scroll, valor]` (0 = arriba, 1 = final).
+- La app instalada (`manifest.webmanifest`) abre directamente el buscador.
+- Dentro del panel, `buscador.html` oculta su marca (clase `incrustado`).
+
+### Aspecto del buscador de vuelos
+
+El widget de Travelpayouts va sobre un panel claro de la marca. Los colores de
+dentro se cambian en **Travelpayouts › White Label › Design**:
+
+| Ajuste | Valor |
+|---|---|
+| Fondo de las tarjetas de billetes | `#FFFFFF` |
+| Fondo del botón | `#14808A` |
+| Texto del botón | `#FFFFFF` |
+| Enlaces | `#127A83` |
+| Iconos del formulario | `#8C6D24` |
+| Texto principal | `#172D43` |
+| Bordes | `#C9D6E2` |
+| Radio de las esquinas | 12 px · fuente Roboto si está en la lista |
 
 ## Qué hace
 
