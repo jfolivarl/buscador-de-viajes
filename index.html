@@ -634,10 +634,10 @@
   window.addEventListener('hashchange', mostrar);
   mostrar();
 
-  /* ---- Pista «sigue bajando»: cada vez que el scroll se para un momento, aparece el dedo con la
+  /* ---- Pista «sigue bajando»: cada vez que el scroll se para (1,5 s), aparece el dedo con la
      flecha, se va y vuelve a salir mientras siga parado, hasta 40 segundos; al volver a bajar se reinicia ---- */
   var sigue = document.getElementById('sigue');
-  var PISTA_ESPERA = 3000, PISTA_VISIBLE = 3400, PISTA_PAUSA = 2600, PISTA_MAX = 40000;
+  var PISTA_ESPERA = 1500, PISTA_VISIBLE = 3400, PISTA_PAUSA = 2600, PISTA_MAX = 40000;
   var paradoDesde = 0, temporizadorPista = null;
   function ciclarPista() {
     var alFinal = pActual !== null && pActual > 0.97;
