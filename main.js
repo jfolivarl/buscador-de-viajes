@@ -107,25 +107,25 @@
    * Proveedores de la pantalla Extras, agrupados por tipo.
    * - conDestino: true si el enlace se abre ya con la ciudad de destino.
    * - inicio: página que se abre si todavía no hay destino.
-   * - dominio: web del proveedor; de ahí sale su logo.
-   * @type {Array<{id: string, titulo: string, proveedores: Array<{nombre: string, dominio: string, descripcion: string, conDestino: boolean, inicio: string, enlace: function(Busqueda): string}>}>}
+   * - logo: archivo PNG del logo (en blanco, para fondo oscuro).
+   * @type {Array<{id: string, titulo: string, proveedores: Array<{nombre: string, logo: string, descripcion: string, conDestino: boolean, inicio: string, enlace: function(Busqueda): string}>}>}
    */
   const PROVEEDORES_EXTRAS = [
     {
       id: 'trenes', titulo: 'Trenes', proveedores: [
-        { nombre: 'Renfe', dominio: 'renfe.com', descripcion: 'Trenes en España: AVE, Avlo y regionales', conDestino: false, inicio: 'https://www.renfe.com/es/es', enlace: () => 'https://www.renfe.com/es/es' },
-        { nombre: 'RailClick', dominio: 'railclick.com', descripcion: 'Trenes por Europa y el mundo', conDestino: false, inicio: 'https://railclick.com/es', enlace: () => 'https://railclick.com/es' }
+        { nombre: 'Renfe', logo: 'logo-renfe.png', descripcion: 'Trenes en España: AVE, Avlo y regionales', conDestino: false, inicio: 'https://www.renfe.com/es/es', enlace: () => 'https://www.renfe.com/es/es' },
+        { nombre: 'RailClick', logo: 'logo-railclick.png', descripcion: 'Trenes por Europa y el mundo', conDestino: false, inicio: 'https://railclick.com/es', enlace: () => 'https://railclick.com/es' }
       ]
     },
     {
       id: 'excursiones', titulo: 'Excursiones', proveedores: [
-        { nombre: 'Civitatis', dominio: 'civitatis.com', descripcion: 'Excursiones y visitas en español', conDestino: true, inicio: 'https://www.civitatis.com/es/', enlace: (b) => `https://www.civitatis.com/es/${slug(b.destino)}/` },
-        { nombre: 'GetYourGuide', dominio: 'getyourguide.es', descripcion: 'Tours, entradas y actividades', conDestino: true, inicio: 'https://www.getyourguide.es/', enlace: (b) => `https://www.getyourguide.es/s/?q=${enc(b.destino)}` }
+        { nombre: 'Civitatis', logo: 'logo-civitatis.png', descripcion: 'Excursiones y visitas en español', conDestino: true, inicio: 'https://www.civitatis.com/es/', enlace: (b) => `https://www.civitatis.com/es/${slug(b.destino)}/` },
+        { nombre: 'GetYourGuide', logo: 'logo-getyourguide.png', descripcion: 'Tours, entradas y actividades', conDestino: true, inicio: 'https://www.getyourguide.es/', enlace: (b) => `https://www.getyourguide.es/s/?q=${enc(b.destino)}` }
       ]
     },
     {
       id: 'entradas', titulo: 'Conciertos y entradas', proveedores: [
-        { nombre: 'Ticketmaster', dominio: 'ticketmaster.es', descripcion: 'Conciertos, teatro y deporte', conDestino: true, inicio: 'https://www.ticketmaster.es/', enlace: (b) => `https://www.ticketmaster.es/search?q=${enc(b.destino)}` }
+        { nombre: 'Ticketmaster', logo: 'logo-ticketmaster.png', descripcion: 'Conciertos, teatro y deporte', conDestino: true, inicio: 'https://www.ticketmaster.es/', enlace: (b) => `https://www.ticketmaster.es/search?q=${enc(b.destino)}` }
       ]
     }
   ];
@@ -435,12 +435,9 @@
    * 6. Pantalla Extras: proveedores
    * ======================================================================== */
 
-  /** Logo de una web (su icono, servido por Google a 128 px). */
-  const logoDe = (dominio) => `https://www.google.com/s2/favicons?domain=${dominio}&sz=128`;
-
   /**
-   * Mosaico de proveedores: una pieza por aplicación, con su logo, nombre y tipo.
-   * Si el logo no carga, se ve la inicial del nombre.
+   * Mosaico de proveedores: una pieza por aplicación, con el logo de la marca (que ya lleva
+   * su nombre) y el tipo. Si el logo no carga, se ve el nombre escrito.
    */
   function pintarProveedores(b) {
     const cabecera = document.createElement('div');
@@ -457,15 +454,11 @@
         pieza.className = 'pieza';
         pieza.title = p.descripcion;
         pieza.setAttribute('aria-label', `${p.nombre}: ${p.descripcion} (se abre en otra pestaña)`);
-        pieza.innerHTML =
-          '<span class="logo"><img alt="" width="48" height="48" loading="lazy" decoding="async"></span>' +
-          '<b></b><small></small>';
+        pieza.innerHTML = '<span class="logo"><img alt="" loading="lazy" decoding="async"></span><small></small>';
         const logo = pieza.querySelector('.logo');
         const img = logo.querySelector('img');
-        logo.dataset.inicial = p.nombre.charAt(0);
-        img.addEventListener('error', () => { img.remove(); }, { once: true });
-        img.src = logoDe(p.dominio);
-        pieza.querySelector('b').textContent = p.nombre;
+        img.addEventListener('error', () => { logo.textContent = p.nombre; logo.classList.add('texto'); }, { once: true });
+        img.src = p.logo;
         pieza.querySelector('small').textContent = usaDestino ? `${grupo.titulo} · en ${b.destino}` : grupo.titulo;
         mosaico.appendChild(pieza);
       });

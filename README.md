@@ -62,7 +62,7 @@ dentro se cambian en **Travelpayouts › White Label › Design**:
 |---|---|---|
 | **Vuelos** | Buscador y resultados con precios de aerolíneas y agencias, dentro de la página. La compra se completa en la web del vendedor. | Travelpayouts · White Label (widget 25626) |
 | **Hoteles** | Destino, fechas, adultos, edades de los niños y habitaciones. Mapa con hoteles y apartamentos y su precio, y botón «Comparar en Booking» con la misma búsqueda. | Stay22 (AID `jfolivarl`), Booking |
-| **Extras** | Ficha del destino: hora local, duración, moneda y cambio del día, tiempo, festivos y mapa. Mosaico con el logo y el nombre de cada proveedor: trenes (Renfe, RailClick), excursiones (Civitatis, GetYourGuide) y entradas (Ticketmaster). | Open-Meteo, Frankfurter (BCE), Nager.Date, OpenStreetMap y webs de cada proveedor |
+| **Extras** | Ficha del destino: hora local, duración, moneda y cambio del día, tiempo, festivos y mapa. Mosaico con el logo de cada proveedor: trenes (Renfe, RailClick), excursiones (Civitatis, GetYourGuide) y entradas (Ticketmaster). | Open-Meteo, Frankfurter (BCE), Nager.Date, OpenStreetMap y webs de cada proveedor |
 
 Hoteles y Extras comparten destino y fechas: lo que se escribe en una pantalla
 aparece en la otra. Vuelos tiene su propio formulario, el de Travelpayouts.
@@ -109,7 +109,7 @@ funcionan los botones Atrás y Adelante y se puede abrir una pantalla directamen
 
 | Para… | Dónde |
 |---|---|
-| Añadir o quitar un proveedor de Extras | `main.js` → `PROVEEDORES_EXTRAS` (con su `dominio`, de donde sale el logo) |
+| Añadir o quitar un proveedor de Extras | `main.js` → `PROVEEDORES_EXTRAS` (con su `logo`: PNG en blanco, recortado, en la raíz) |
 | Añadir un destino a las sugerencias | `main.js` → `AEROPUERTOS` |
 | Añadir la moneda de un país | `main.js` → `MONEDA_POR_PAIS` |
 | Cambiar colores o tipografía del buscador de vuelos | Travelpayouts → Etiqueta blanca → WL Web |
