@@ -216,8 +216,7 @@ h4.sub::before { content: ""; flex: none; width: .5rem; height: .5rem; border-ra
    iconos #8C6D24, texto principal #172D43, bordes #C9D6E2, radio 12 px. */
 .widget-vuelos {
   min-height: 12rem; padding: 1rem; overflow: hidden;
-  background: #e8eef4; color: #172D43; border-color: #c9d6e2; border-radius: 1rem;
-  color-scheme: light;
+  /* (el panel claro anterior se sustituye por el cristal de la sección «Fondos de escena») */
 }
 .widget-vuelos > div { zoom: var(--escala); }
 
@@ -285,3 +284,29 @@ h4.sub::before { content: ""; flex: none; width: .5rem; height: .5rem; border-ra
   *, *::before, *::after { transition: none; scroll-behavior: auto; }
   .deco circle { animation: none; }
 }
+
+/* ==========================================================================
+   Fondos de escena y tarjetas de cristal (igual que la portada)
+   Cada pantalla tiene detrás su paisaje: Vuelos, la costa entre nubes;
+   Hoteles, la playa; Extras, la montaña. Las tarjetas dejan ver el paisaje.
+   ========================================================================== */
+section.vista[hidden] { display: none; }
+body { background: transparent; }
+.fondos { position: fixed; inset: 0; z-index: -1; background: var(--bg); }
+.fondos::after { content: ""; position: absolute; inset: 0; background: rgba(15, 30, 45, .35); }
+.fondo-vista { position: absolute; inset: 0; opacity: 0; transition: opacity .8s ease; }
+.fondo-vista.activo { opacity: 1; }
+.fondo-vista img { width: 100%; height: 100%; object-fit: cover; display: block; }
+@media (max-aspect-ratio: 1/1) {
+  .fondo-vista[data-vista="vuelos"] img { object-position: 54% 50%; }
+  .fondo-vista[data-vista="hoteles"] img { object-position: 56% 50%; }
+}
+.top { background: rgba(11, 23, 34, .78); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.tarjeta, .prov, .widget-vuelos {
+  background: rgba(23, 45, 67, .55); border-color: rgba(232, 238, 244, .35); border-radius: 1.2rem;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.dato, .dia { background: rgba(19, 38, 58, .5); border-color: rgba(232, 238, 244, .22); }
+.banner p, .head { text-shadow: 0 1px 10px rgba(11, 23, 34, .8); }
+.pie { background: rgba(11, 23, 34, .78); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+@media (prefers-reduced-motion: reduce) { .fondo-vista { transition: none; } }

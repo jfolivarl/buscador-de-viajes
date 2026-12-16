@@ -350,6 +350,7 @@
     const vista = VISTAS.includes(pedida) ? pedida : VISTA_INICIAL;
 
     $$('section.vista').forEach((seccion) => { seccion.hidden = seccion.dataset.vista !== vista; });
+    $$('.fondo-vista').forEach((fondo) => { fondo.classList.toggle('activo', fondo.dataset.vista === vista); });
     $$('.pestanas a').forEach((enlace) => {
       if (enlace.dataset.vista === vista) enlace.setAttribute('aria-current', 'page');
       else enlace.removeAttribute('aria-current');
