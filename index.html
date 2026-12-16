@@ -116,6 +116,15 @@
   #t-ventana { top: 7vh; opacity: 0; }
   #t-ventana h2 { font-size: clamp(2rem, 6.5vw, 3.8rem); font-weight: 700; color: #fff; line-height: 1.04; }
   #t-pista { bottom: 6vh; color: var(--dorado); font-size: .95rem; font-weight: 500; }
+  /* Aviso de «sigue bajando»: dedo y flecha que aparecen si se para el scroll */
+  .sigue { position: absolute; z-index: 31; right: max(1rem, env(safe-area-inset-right)); bottom: 5rem; display: flex; flex-direction: column; align-items: center; gap: .1rem; width: 3rem; color: var(--dorado); pointer-events: none; opacity: 0; transition: opacity .6s ease; filter: drop-shadow(0 1px 6px rgba(11, 23, 34, .7)); }
+  .sigue.visible { opacity: 1; }
+  .sigue svg { width: 2.4rem; height: 2.4rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .sigue .dedo { animation: deslizar 1.6s ease-in-out infinite; }
+  .sigue .flecha { width: 1.6rem; height: 1.6rem; animation: bajar 1.6s ease-in-out infinite; }
+  @keyframes deslizar { 0% { transform: translateY(.6rem); opacity: 0; } 25% { opacity: 1; } 70% { transform: translateY(-.7rem); opacity: 1; } 100% { transform: translateY(-.7rem); opacity: 0; } }
+  @keyframes bajar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(.3rem); } }
+  @media (prefers-reduced-motion: reduce) { .sigue .dedo, .sigue .flecha { animation: none; } }
 
   /* Títulos de escena */
   .punto { display: inline-flex; align-items: center; gap: .5rem; margin-bottom: .55rem; font-size: .88rem; font-weight: 500; color: #fff; }
@@ -147,14 +156,21 @@
   /* Barra fija con las tres opciones */
   .dock {
     position: absolute; z-index: 30; left: 50%; bottom: 1rem; transform: translateX(-50%);
-    display: flex; gap: .3rem; padding: .3rem; border-radius: 999px; background: rgba(11,23,34,.9); border: 1px solid var(--line);
+    display: flex; gap: .15rem; padding: .25rem; border-radius: 999px; background: rgba(11,23,34,.9); border: 1px solid var(--line);
     opacity: 0; visibility: hidden;
   }
   .pill {
-    display: inline-flex; align-items: center; gap: .4rem; min-height: 2.6rem; padding: .45rem 1rem; border-radius: 999px;
+    display: inline-flex; align-items: center; gap: .35rem; min-height: 2.4rem; padding: .35rem .8rem; border-radius: 999px;
     font-size: .92rem; font-weight: 500; text-decoration: none; white-space: nowrap;
     background: transparent; color: var(--titulo); border: 1px solid transparent;
+    transition: transform .15s ease, background-color .2s ease;
   }
+  /* Efecto de pulsar: el botón o la tarjeta se hunde un instante antes de abrir */
+  .pill:active, .pill.pulsado { transform: scale(.92); }
+  .pill.pulsado { background: var(--acento); color: #fff; }
+  .cuadro > * { transition: transform .15s ease; }
+  .cuadro:active > *, .cuadro.pulsado > * { transform: scale(.93); }
+  .cuadro.pulsado { border-color: var(--dorado); background: rgba(23, 45, 67, .75); }
   .pill[aria-current="true"] { background: var(--acento); color: #fff; }
   @media (hover: hover) { .pill:hover { border-color: var(--turquesa); } }
 
@@ -280,6 +296,10 @@
       </div>
 
 
+      <div class="sigue" id="sigue" aria-hidden="true">
+        <svg class="dedo" viewBox="0 0 24 24"><path d="M22 14a8 8 0 0 1-8 8"/><path d="M18 11v-1a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V9a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1"/><path d="M10 9.5V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v10"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+        <svg class="flecha" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+      </div>
       <nav class="dock" id="dock" aria-label="Opciones del buscador">
         <a class="pill" data-op="vuelos" href="#vuelos"><svg class="ico" aria-hidden="true"><use href="#i-avion"/></svg>Vuelos</a>
         <a class="pill" data-op="hoteles" href="#hoteles"><svg class="ico" aria-hidden="true"><use href="#i-cama"/></svg>Hoteles</a>
@@ -549,13 +569,13 @@
   var fuera = document.getElementById('fuera');
   var titulo = document.getElementById('visor-tit');
   var NOMBRES = { vuelos: 'Vuelos', hoteles: 'Hoteles', extras: 'Extras' };
-  var abiertoDesdeAqui = false;
   var ultimoFoco = null;
+  var scrollGuardado = 0;
 
   function mostrar() {
     var op = location.hash.slice(1);
     if (OPCIONES.indexOf(op) === -1) {
-      if (!visor.hidden) { visor.hidden = true; document.body.style.overflow = ''; if (ultimoFoco) ultimoFoco.focus(); }
+      ocultarVisor();
       return;
     }
     var url = BUSCADOR + '#' + op;
@@ -570,6 +590,7 @@
     titulo.textContent = 'Buscador de viajes · ' + NOMBRES[op];
     if (visor.hidden) {
       ultimoFoco = document.activeElement;
+      scrollGuardado = window.scrollY;
       visor.hidden = false;
       document.body.style.overflow = 'hidden';
       /* El foco va al panel (no al botón) para que no salga el anillo de foco al abrir */
@@ -577,20 +598,63 @@
     }
   }
 
+  /** Oculta el panel y deja la portada justo en el punto de scroll donde estaba. */
+  function ocultarVisor() {
+    if (visor.hidden) return;
+    visor.hidden = true;
+    document.body.style.overflow = '';
+    window.scrollTo(0, scrollGuardado);
+    if (ultimoFoco) ultimoFoco.focus({ preventScroll: true });
+    alScroll();
+  }
+
+  /* Al pulsar Vuelos, Hoteles o Extras se ve el botón hundirse un instante y luego se abre */
   document.addEventListener('click', function (e) {
     var a = e.target.closest('a[href^="#"]');
-    if (a && OPCIONES.indexOf(a.getAttribute('href').slice(1)) > -1 && visor.hidden) abiertoDesdeAqui = true;
+    if (!a || e.metaKey || e.ctrlKey) return;
+    var op = a.getAttribute('href').slice(1);
+    if (OPCIONES.indexOf(op) === -1 || !visor.hidden) return;
+    e.preventDefault();
+    a.classList.add('pulsado');
+    window.setTimeout(function () {
+      a.classList.remove('pulsado');
+      location.hash = op;
+    }, reducido ? 0 : 170);
   });
 
+  /* Cerrar con ✕ o Escape: se cierra a la primera (sin depender del historial,
+     que el marco del buscador puede haber alterado) */
   function cerrar() {
-    if (abiertoDesdeAqui) { abiertoDesdeAqui = false; history.back(); }
-    else { history.pushState(null, '', location.pathname + location.search); mostrar(); }
+    ocultarVisor();
+    history.replaceState(null, '', location.pathname + location.search);
   }
   document.getElementById('cerrar').addEventListener('click', cerrar);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !visor.hidden) cerrar(); });
 
   window.addEventListener('hashchange', mostrar);
   mostrar();
+
+  /* ---- Pista «sigue bajando»: si el scroll se para un momento, aparece el dedo con la flecha
+     y se va; se repite mientras haga falta durante los primeros 40 segundos ---- */
+  var sigue = document.getElementById('sigue');
+  var inicioPista = Date.now();
+  var esperaPista = null;
+  var finPista = null;
+  function ocultarPista() { sigue.classList.remove('visible'); window.clearTimeout(finPista); }
+  function programarPista() {
+    window.clearTimeout(esperaPista);
+    ocultarPista();
+    if (Date.now() - inicioPista > 40000) return;
+    esperaPista = window.setTimeout(function () {
+      var alFinal = pActual !== null && pActual > 0.97;
+      var arriba = window.scrollY < 10;            /* arriba ya está el aviso «Desliza…» */
+      if (!visor.hidden || alFinal || arriba || Date.now() - inicioPista > 40000) { programarPista(); return; }
+      sigue.classList.add('visible');
+      finPista = window.setTimeout(function () { sigue.classList.remove('visible'); programarPista(); }, 3400);
+    }, 3500);
+  }
+  window.addEventListener('scroll', programarPista, { passive: true });
+  programarPista();
 })();
 </script>
 </body>

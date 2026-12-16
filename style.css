@@ -217,6 +217,8 @@ h4.sub::before { content: ""; flex: none; width: .5rem; height: .5rem; border-ra
    iconos #8C6D24, texto principal #172D43, bordes #C9D6E2, radio 12 px. */
 .widget-vuelos {
   min-height: 12rem; padding: 1rem; overflow: hidden;
+  /* Texto oscuro de marca para lo que el widget no colorea (desplegables de ciudades, listas): se lee sobre sus fondos blancos */
+  color: #172D43;
   /* (el panel claro anterior se sustituye por el cristal de la sección «Fondos de escena») */
 }
 .widget-vuelos > div { zoom: var(--escala); }
