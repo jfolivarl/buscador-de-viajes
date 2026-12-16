@@ -107,14 +107,15 @@
    * Proveedores de la pantalla Extras, agrupados por tipo.
    * - conDestino: true si el enlace se abre ya con la ciudad de destino.
    * - inicio: página que se abre si todavía no hay destino.
+   * - ambito (opcional): alcance, en letra pequeña bajo el tipo (ej. España / Internacional).
    * - logo: archivo PNG del logo (en blanco, para fondo oscuro).
-   * @type {Array<{id: string, titulo: string, proveedores: Array<{nombre: string, logo: string, descripcion: string, conDestino: boolean, inicio: string, enlace: function(Busqueda): string}>}>}
+   * @type {Array<{id: string, titulo: string, proveedores: Array<{nombre: string, ambito?: string, logo: string, descripcion: string, conDestino: boolean, inicio: string, enlace: function(Busqueda): string}>}>}
    */
   const PROVEEDORES_EXTRAS = [
     {
       id: 'trenes', titulo: 'Trenes', proveedores: [
-        { nombre: 'Renfe', logo: 'logo-renfe.png', descripcion: 'Trenes en España: AVE, Avlo y regionales', conDestino: false, inicio: 'https://www.renfe.com/es/es', enlace: () => 'https://www.renfe.com/es/es' },
-        { nombre: 'RailClick', logo: 'logo-railclick.png', descripcion: 'Trenes por Europa y el mundo', conDestino: false, inicio: 'https://railclick.com/es', enlace: () => 'https://railclick.com/es' }
+        { nombre: 'Renfe', ambito: 'España', logo: 'logo-renfe.png', descripcion: 'Trenes en España: AVE, Avlo y regionales', conDestino: false, inicio: 'https://www.renfe.com/es/es', enlace: () => 'https://www.renfe.com/es/es' },
+        { nombre: 'RailClick', ambito: 'Internacional', logo: 'logo-railclick.png', descripcion: 'Trenes por Europa y el mundo', conDestino: false, inicio: 'https://railclick.com/es', enlace: () => 'https://railclick.com/es' }
       ]
     },
     {
@@ -460,6 +461,12 @@
         img.addEventListener('error', () => { logo.textContent = p.nombre; logo.classList.add('texto'); }, { once: true });
         img.src = p.logo;
         pieza.querySelector('small').textContent = usaDestino ? `${grupo.titulo} · en ${b.destino}` : grupo.titulo;
+        if (p.ambito) {
+          const ambito = document.createElement('span');
+          ambito.className = 'ambito';
+          ambito.textContent = p.ambito;
+          pieza.appendChild(ambito);
+        }
         mosaico.appendChild(pieza);
       });
     });
