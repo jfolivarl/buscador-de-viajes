@@ -64,7 +64,7 @@
   .barra i { display: block; height: 100%; background: var(--dorado); transform-origin: left; transform: scaleX(0); }
 
   /* Escenario */
-  .recorrido { position: relative; height: 710vh; }
+  .recorrido { position: relative; height: 820vh; }
   .camara { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--card); }
   .capa { position: absolute; inset: 0; will-change: transform, opacity; background: var(--card); }
   .capa > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -97,6 +97,8 @@
   /* Móvil en vertical: ventanilla entera sobre el azul de marca */
   @media (max-aspect-ratio: 1/1) { #c-vista > img { object-position: 55% 50%; } #c-medio > img { object-position: 40% 50%; } }
 
+  /* Cortina azul entre escenas */
+  .cortina { position: absolute; inset: 0; z-index: 8; background: var(--card); opacity: 0; pointer-events: none; will-change: opacity; }
 
   /* Inicio: pared de la cabina con una ventanilla (dibujada en SVG para que sea nítida a cualquier tamaño) */
   .cabina { position: absolute; inset: 0; z-index: 20; width: 100%; height: 100%; display: block; pointer-events: none; }
@@ -263,6 +265,7 @@
       <!-- Nubes que se cruzan al bajar (recortadas de una foto, con el centro despejado) -->
       <div class="capa nube" id="c-nube1"><img src="nubes-densas.webp" alt="" decoding="async"></div>
       <div class="capa nube espejo" id="c-nube2"><img src="nubes-paso.webp" alt="" decoding="async"></div>
+      <div class="cortina" id="cortina"></div>
 
       <!-- Inicio: pared de la cabina, ventanilla con estor y textos -->
       <svg class="cabina" id="cabina" aria-hidden="true" focusable="false">
@@ -374,6 +377,8 @@
     'c-nube1':     { origen: '50% 50%', s: [[0.0, 1], [0.09, 1.1], [0.17, 2.8]], o: [[0.0, 0.9], [0.10, 0.9], [0.17, 0]] },
     'c-nube2':     { origen: '50% 50%', s: [[0.09, 1], [0.23, 2.8]], o: [[0.09, 0], [0.12, 0.75], [0.17, 0.55], [0.23, 0]] },
     'q-vuelos':    { o: ventana(0.15, 0.18, 0.25, 0.28), y: [[0.15, 5], [0.18, 0], [0.28, -3]], s: [[0.15, 0.92], [0.18, 1]] },
+    /* cortina azul: desierto → noche */
+    'cortina':     { o: [[0.86, 0], [0.88, 1], [0.89, 1], [0.91, 0]] },
     /* Escenas como fichas: cada una sube encima de la anterior, que se encoge, se redondea y se oscurece */
     'c-playa':     { origen: '58% 25%', s: [[0.25, 1], [0.52, 1.12], [0.59, 0.9]], r: [[0.52, 0], [0.59, 28]], b: [[0.52, 1], [0.59, 0.55]] },  /* zoom suave hacia la montaña */
     'q-hoteles':   { o: ventana(0.30, 0.33, 0.51, 0.54), y: [[0.30, 5], [0.33, 0], [0.54, -3]], s: [[0.30, 0.92], [0.33, 1]] },
@@ -389,7 +394,7 @@
     'p-bruma3':    { x: [[0.26, -0.5], [0.56, 2.5]], o: [[0.30, 0], [0.35, 0.3], [0.50, 0.3], [0.55, 0]] },
     'd-sol':       { x: [[0.70, -1.5], [0.90, 1.5]], o: [[0.71, 0], [0.77, 0.9], [0.86, 0.9], [0.89, 0]] },
     'q-todo':      { o: ventana(0.76, 0.79, 0.84, 0.87), y: [[0.76, 5], [0.79, 0], [0.87, -3]], s: [[0.76, 0.92], [0.79, 1]] },
-    'c-noche':     { origen: '50% 60%', s: [[0.855, 1.12], [0.96, 1]], o: [[0.855, 0], [0.90, 1]] },  /* la noche aparece desvaneciéndose sobre el desierto */
+    'c-noche':     { origen: '50% 60%', s: [[0.88, 1.15], [0.96, 1]], o: [[0.875, 0], [0.88, 1]] },
     't-final':     { o: [[0.90, 0], [0.93, 1]] },
     'f1':          { o: [[0.91, 0], [0.94, 1]], y: [[0.91, 8], [0.94, 0]] },
     'f2':          { o: [[0.92, 0], [0.95, 1]], y: [[0.92, 8], [0.95, 0]] },
@@ -462,7 +467,7 @@
   }
 
 
-  var TRAMO_INICIO = 0.443;
+  var TRAMO_INICIO = 0.375;
   function progreso() {
     var r = recorrido.getBoundingClientRect();
     var total = recorrido.offsetHeight - window.innerHeight;
@@ -477,7 +482,7 @@
   function pintar() {
     pendiente = false;
     var objetivo = progreso();
-    pActual = (pActual === null || reducido) ? objetivo : pActual + (objetivo - pActual) * 0.16;
+    pActual = (pActual === null || reducido) ? objetivo : pActual + (objetivo - pActual) * 0.12;
     if (Math.abs(objetivo - pActual) < 0.0003) pActual = objetivo;
     var p = pActual;
     barra.style.transform = 'scaleX(' + p.toFixed(3) + ')';
