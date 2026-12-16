@@ -225,9 +225,12 @@
     #t-ventana h2 br { display: none; }
     #t-pista { bottom: 1rem; }
   }
+  /* Botón de Tu viaje: solo el icono */
+  .pill.solo-ico { padding-left: .75rem; padding-right: .75rem; }
+  .pill.solo-ico .ico { width: 1.15rem; height: 1.15rem; }
   /* Móvil: cuatro botones en el dock, más ajustados */
   @media (max-width: 420px) { .pill { gap: .25rem; padding: .35rem .55rem; font-size: .86rem; } .pill .ico { width: .95rem; height: .95rem; } }
-  @media (max-width: 360px) { .pill { padding: .35rem .45rem; font-size: .8rem; } .pill .ico { display: none; } .brand b { font-size: .92rem; } }
+  @media (max-width: 360px) { .pill { padding: .35rem .45rem; font-size: .8rem; } .pill:not(.solo-ico) .ico { display: none; } .brand b { font-size: .92rem; } }
 
   @media (prefers-reduced-motion: reduce) { * { transition: none; } }
 </style>
@@ -239,6 +242,7 @@
   <symbol id="i-volver" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
   <symbol id="i-flecha" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></symbol>
   <symbol id="i-trenes" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="14" rx="3"/><path d="M6 11h12M9 21l1.5-4M15 21l-1.5-4"/><circle cx="9.5" cy="14" r=".6"/><circle cx="14.5" cy="14" r=".6"/></symbol>
+  <symbol id="i-maleta" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M9 11v5M15 11v5"/></symbol>
   <symbol id="i-excursiones" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></symbol>
   <symbol id="i-extras" viewBox="0 0 24 24"><path d="M12 3.5l2.4 5 5.4.6-4 3.7 1.1 5.4L12 15.5l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z"/></symbol>
   <symbol id="i-entradas" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 0 0 4v0a2 2 0 0 1 0 4v2h18v-2a2 2 0 0 1 0-4 2 2 0 0 0 0-4V6H3z"/><path d="M14 6v12" stroke-dasharray="2 2"/></symbol>
@@ -291,7 +295,7 @@
       <!-- Títulos -->
 
       <!-- Cuadrados de cada escena -->
-      <a class="cuadro" id="q-viaje" href="#viaje"><span class="circulo"><svg class="ico" aria-hidden="true"><use href="#i-excursiones"/></svg></span><b>Tu viaje</b><span class="resumen" id="q-resumen">Destino, fechas y viajeros</span></a>
+      <a class="cuadro" id="q-viaje" href="#viaje"><span class="circulo"><svg class="ico" aria-hidden="true"><use href="#i-maleta"/></svg></span><b>Tu viaje</b><span class="resumen" id="q-resumen">Destino, fechas y viajeros</span></a>
       <a class="cuadro" id="q-vuelos" href="#vuelos"><span class="circulo"><svg class="ico" aria-hidden="true"><use href="#i-avion"/></svg></span><b>Vuelos</b><span class="mini"><span title="Origen"><svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg></span><span title="Destino"><svg class="ico" aria-hidden="true"><use href="#i-bandera"/></svg></span><span title="Fechas"><svg class="ico" aria-hidden="true"><use href="#i-calendario"/></svg></span></span></a>
       <a class="cuadro" id="q-hoteles" href="#hoteles"><span class="circulo"><svg class="ico" aria-hidden="true"><use href="#i-cama"/></svg></span><b>Hoteles</b><span class="mini"><span title="Mapa"><svg class="ico" aria-hidden="true"><use href="#i-mapa"/></svg></span><span title="Precios"><svg class="ico" aria-hidden="true"><use href="#i-precio"/></svg></span><span title="Reserva"><svg class="ico" aria-hidden="true"><use href="#i-llave"/></svg></span></span></a>
       <a class="cuadro" id="q-extras" href="#extras"><span class="circulo"><svg class="ico" aria-hidden="true"><use href="#i-extras"/></svg></span><b>Extras</b>
@@ -318,7 +322,7 @@
         <svg class="flecha" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
       </div>
       <nav class="dock" id="dock" aria-label="Opciones del buscador">
-        <a class="pill" data-op="viaje" href="#viaje"><svg class="ico" aria-hidden="true"><use href="#i-excursiones"/></svg>Viaje</a>
+        <a class="pill solo-ico" data-op="viaje" href="#viaje" aria-label="Tu viaje" title="Tu viaje"><svg class="ico" aria-hidden="true"><use href="#i-maleta"/></svg></a>
         <a class="pill" data-op="vuelos" href="#vuelos"><svg class="ico" aria-hidden="true"><use href="#i-avion"/></svg>Vuelos</a>
         <a class="pill" data-op="hoteles" href="#hoteles"><svg class="ico" aria-hidden="true"><use href="#i-cama"/></svg>Hoteles</a>
         <a class="pill" data-op="extras" href="#extras"><svg class="ico" aria-hidden="true"><use href="#i-extras"/></svg>Extras</a>

@@ -88,7 +88,7 @@
   <symbol id="i-avion" viewBox="0 0 24 24"><path d="M21 15.5v-1.8l-8-5V4.5a1.5 1.5 0 0 0-3 0v4.2l-8 5v1.8l8-2.4v4.4l-2 1.5V21l3.5-1 3.5 1v-2l-2-1.5v-4.4z"/></symbol>
   <symbol id="i-cama" viewBox="0 0 24 24"><path d="M3 6v13M3 15h18v4M21 15v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="11" r="2"/></symbol>
   <symbol id="i-flecha" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></symbol>
-  <symbol id="i-brujula" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></symbol>
+  <symbol id="i-maleta" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M9 11v5M15 11v5"/></symbol>
   <symbol id="i-extras" viewBox="0 0 24 24"><path d="M12 3.5l2.4 5 5.4.6-4 3.7 1.1 5.4L12 15.5l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z"/></symbol>
 </svg>
 
@@ -107,7 +107,7 @@
       <p class="fecha" id="hoy"></p>
     </div>
     <nav class="pestanas" aria-label="Secciones">
-      <a href="#viaje" data-vista="viaje"><svg class="ico" aria-hidden="true"><use href="#i-brujula"/></svg>Viaje</a>
+      <a href="#viaje" data-vista="viaje" class="solo-ico" aria-label="Tu viaje" title="Tu viaje"><svg class="ico" aria-hidden="true"><use href="#i-maleta"/></svg></a>
       <a href="#vuelos" data-vista="vuelos"><svg class="ico" aria-hidden="true"><use href="#i-avion"/></svg>Vuelos</a>
       <a href="#hoteles" data-vista="hoteles"><svg class="ico" aria-hidden="true"><use href="#i-cama"/></svg>Hoteles</a>
       <a href="#extras" data-vista="extras"><svg class="ico" aria-hidden="true"><use href="#i-extras"/></svg>Extras</a>
@@ -128,7 +128,7 @@
 <!-- ============ TU VIAJE: destino, fechas y viajeros una sola vez ============ -->
 <section class="vista wrap" data-vista="viaje" aria-labelledby="t-viaje" hidden>
   <div class="banner">
-    <span class="banner-ico" aria-hidden="true"><svg class="ico"><use href="#i-brujula"/></svg></span>
+    <span class="banner-ico" aria-hidden="true"><svg class="ico"><use href="#i-maleta"/></svg></span>
     <p><b id="t-viaje">Tu viaje</b>Pon destino, fechas y viajeros una sola vez: Vuelos, Hoteles y Extras salen ya con estos datos.</p>
   </div>
   <form class="tarjeta busqueda" id="form-viaje" autocomplete="off" novalidate>

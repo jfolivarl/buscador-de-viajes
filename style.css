@@ -105,6 +105,7 @@ button { cursor: pointer; }
 .pestanas { display: flex; gap: .3rem; width: fit-content; max-width: 100%; margin: 0 auto .9rem; padding: .3rem; border-radius: 999px; background: rgba(11, 23, 34, .9); border: 1px solid var(--line); box-shadow: 0 6px 24px rgba(0, 0, 0, .3); }
 .pestanas a { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 2.75rem; padding: .45rem 1.1rem; border: 1px solid transparent; border-radius: 999px; color: var(--titulo); text-decoration: none; font-weight: 500; font-size: .95rem; white-space: nowrap; transition: background-color .25s ease, border-color .25s ease; }
 .pestanas a[aria-current="page"] { background: var(--acento); color: #fff; }
+.pestanas a.solo-ico .ico { width: 1.25rem; height: 1.25rem; }
 .pestanas .ico { width: 1.125rem; height: 1.125rem; stroke-width: 1.4; }
 
 /* 4. Estructura de pantallas =============================================== */
@@ -286,12 +287,13 @@ h4.sub::before { content: ""; flex: none; width: .5rem; height: .5rem; border-ra
   .marca h1 { font-size: 1.2rem; }
   .pestanas { width: 100%; }
   .pestanas a { flex: 1; min-width: 0; padding: .45rem .3rem; font-size: .9rem; }
+  .pestanas a.solo-ico { flex: 0 0 auto; padding: .45rem .8rem; }
   .tarjeta { padding: .95rem; }
   .banner img { width: 5.625rem; }
   .mapa-hoteles { height: 75vh; min-height: 24rem; }
 }
 @media (max-width: 350px) {
-  .pestanas .ico { display: none; }
+  .pestanas a:not(.solo-ico) .ico { display: none; }
   .logo-svg { width: 2.75rem; height: 2.75rem; }
 }
 
