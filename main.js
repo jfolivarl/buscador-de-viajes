@@ -35,7 +35,8 @@
   /** Claves de localStorage. Cambiarlas borra lo guardado en los navegadores. */
   const ALMACEN = {
     busqueda: 'buscador-viajes-busqueda',
-    cookies: 'buscador-viajes-cookies'
+    cookies: 'buscador-viajes-cookies',
+    iata: 'buscador-viajes-iata'
   };
 
   /** Identificador de afiliado en Stay22 (mapa de alojamientos). */
@@ -361,7 +362,9 @@
 
     // Al pasar a Vuelos desde otra pantalla, o al abrir Vuelos sin búsqueda, sale ya buscado con Tu viaje.
     const sinBusqueda = !new URLSearchParams(window.location.search).get('flightSearch');
-    if (vista === 'vuelos' && (vistaActual && vistaActual !== 'vuelos' || !vistaActual && sinBusqueda) && abrirVuelosBuscados()) return;
+    const aVuelos = vista === 'vuelos' && (vistaActual && vistaActual !== 'vuelos' || !vistaActual && sinBusqueda);
+    if (aVuelos && abrirVuelosBuscados()) return;
+    if (aVuelos) abrirVuelosConCodigos();
 
     $$('section.vista').forEach((seccion) => { seccion.hidden = seccion.dataset.vista !== vista; });
     $$('.fondo-vista').forEach((fondo) => { fondo.classList.toggle('activo', fondo.dataset.vista === vista); });
@@ -411,7 +414,8 @@
    * @param {?{latitude: number, longitude: number, name: string}} geo
    */
   function enlaceMapaStay22(b, geo) {
-    const q = new URLSearchParams({ aid: STAY22_AID, campaign: STAY22_CAMPANA, adults: String(b.adultos) });
+    // maincolor: botones y precios en el turquesa de la marca en vez del amarillo de Stay22.
+    const q = new URLSearchParams({ aid: STAY22_AID, campaign: STAY22_CAMPANA, adults: String(b.adultos), maincolor: '14808A' });
     if (geo) {
       q.set('lat', String(geo.latitude));
       q.set('lng', String(geo.longitude));
@@ -923,10 +927,41 @@
   /** Código IATA de lo escrito: «MIA» o «Miami» → MIA; null si no se conoce. */
   const codigoPorCiudad = new Map();
   AEROPUERTOS.forEach(([codigo, ciudad]) => { if (!codigoPorCiudad.has(normalizar(ciudad))) codigoPorCiudad.set(normalizar(ciudad), codigo); });
+  /** Códigos aprendidos de otras ciudades (se guardan en el navegador): ciudad normalizada → código. */
+  const iataAprendidos = leerLocal(ALMACEN.iata) || {};
+  Object.keys(iataAprendidos).forEach((clave) => { if (!codigoPorCiudad.has(clave)) codigoPorCiudad.set(clave, iataAprendidos[clave]); });
   function codigoIATA(texto) {
     const limpio = (texto || '').trim();
     if (/^[A-Za-z]{3}$/.test(limpio) && ciudadPorCodigo.has(limpio.toUpperCase())) return limpio.toUpperCase();
     return codigoPorCiudad.get(normalizar(limpio)) || null;
+  }
+
+  /**
+   * Para ciudades que no están en la lista: pregunta su código al buscador de
+   * lugares de Travelpayouts (el mismo que usa el widget) y lo recuerda.
+   * Documentación: https://support.travelpayouts.com/hc/en-us/articles/203956153
+   */
+  async function aprenderIATA(texto) {
+    const clave = normalizar(texto || '');
+    if (!clave || codigoPorCiudad.has(clave)) return;
+    try {
+      const lugares = await pedirJSON(`https://autocomplete.travelpayouts.com/places2?term=${enc(texto.trim())}&locale=es&types[]=city&types[]=airport`);
+      const lugar = Array.isArray(lugares) ? lugares.find((l) => /^[A-Z]{3}$/.test(l.city_code || l.code || '')) : null;
+      if (lugar) {
+        codigoPorCiudad.set(clave, lugar.city_code || lugar.code);
+        iataAprendidos[clave] = lugar.city_code || lugar.code;
+        guardarLocal(ALMACEN.iata, iataAprendidos);
+      }
+    } catch (e) { /* sin conexión: Vuelos se abre sin búsqueda hecha */ }
+  }
+
+  /** Igual que abrirVuelosBuscados, pero antes busca el código de ciudades que no están en la lista. */
+  async function abrirVuelosConCodigos() {
+    const b = leerBusqueda();
+    const faltan = [b.origen, b.destino].filter((texto) => texto && !codigoIATA(texto));
+    if (!faltan.length) return;
+    await Promise.all(faltan.map(aprenderIATA));
+    if (vistaActual === 'vuelos') abrirVuelosBuscados();
   }
 
   /**
@@ -962,6 +997,9 @@
     return true;
   }
 
+  /** Código IATA del destino dentro del código de búsqueda de vuelos. */
+  const codigoDeCiudadVuelo = (codigo) => (/^[A-Z]{3}\d{4}([A-Z]{3})/.exec(codigo || '') || [])[1] || null;
+
   /** Si hay una búsqueda de vuelo nueva en la URL, la pasa a Hoteles y Extras. */
   function tomarFechasDelVuelo() {
     const codigo = new URLSearchParams(window.location.search).get('flightSearch') || '';
@@ -971,7 +1009,10 @@
     if (codigo === codigoDeVuelo(leerBusqueda())) return;
     const vuelo = leerCodigoVuelo(codigo);
     if (!vuelo) return;
-    ponerValor('destino', vuelo.destino);
+    // Si el código no es de la lista y ya hay un destino escrito con ese código, se deja como está.
+    const destinoActual = valorDe('destino');
+    const mismoDestino = destinoActual && codigoIATA(destinoActual) === codigoDeCiudadVuelo(codigo);
+    if (!mismoDestino) ponerValor('destino', vuelo.destino);
     ponerValor('entrada', aISO(vuelo.ida));
     // Solo ida: se propone una semana; se puede cambiar.
     ponerValor('salida', aISO(vuelo.vuelta || sumarDias(vuelo.ida, 7)));

@@ -66,7 +66,9 @@ dentro se cambian en **Travelpayouts › White Label › Design**:
 ### Mapas y fechas compartidas
 
 - **Mapa del destino (Tu viaje, en la ficha «Tu destino»):** Leaflet (`leaflet.js`, `leaflet.css`, licencia en `LICENSE-leaflet.txt`), con el mismo aspecto que el visor de viajes: fondo gris oscuro de Esri teñido de azul o satélite, botones redondos y chincheta turquesa. En móvil se mueve con dos dedos para no atrapar el scroll.
-- **Mapa de hoteles (Stay22):** se carga con sus parámetros básicos (destino, fechas y viajeros). Los de color y estilo dejaron el mapa en blanco («Hello World!»), así que no se usan.
+- **Mapa de hoteles (Stay22):** destino, fechas y viajeros, más `maincolor=14808A` (botones y precios en turquesa). Otros parámetros de estilo dejaron el mapa en blanco («Hello World!»), así que no se usan.
+- **Ciudades fuera de la lista:** si origen o destino no están en `AEROPUERTOS`, su código se pide al buscador de lugares de Travelpayouts para que Vuelos salga igualmente buscado.
+- **Versiones:** `buscador.html` carga `style.css`, `main.js` y Leaflet con `?v=AAAAMMDD…`. Al cambiarlos, sube ese número para que los móviles no usen la copia guardada.
 - **Del vuelo a Hoteles y Extras:** al buscar un vuelo, el widget pone `?flightSearch=…` en la URL; de ahí salen destino, fechas de ida y vuelta y adultos para Hoteles y Extras. Se pueden cambiar a mano después.
 
 ## Qué hace
