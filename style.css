@@ -89,6 +89,9 @@ button { cursor: pointer; }
 }
 
 .brand { display: flex; align-items: center; gap: .9rem; padding: 1.2rem 0 .9rem; }
+/* Dentro del panel de la portada la marca ya está fuera: solo quedan las pestañas. */
+.incrustado .brand, .incrustado .deco { display: none; }
+.incrustado .pestanas { padding-top: .9rem; }
 .logo { flex: none; display: block; color: var(--titulo); }
 .logo-svg { display: block; width: 3.75rem; height: 3.75rem; }
 .marca { min-width: 0; }
@@ -205,8 +208,17 @@ h4.sub::before { content: ""; flex: none; width: .5rem; height: .5rem; border-ra
 .mapa { width: 100%; aspect-ratio: 16 / 9; max-height: 21.25rem; border-radius: .875rem; }
 .mapa-hoteles { width: 100%; height: min(70vh, 40rem); min-height: 26rem; border-radius: 1rem; }
 
-/* Buscador de vuelos de Travelpayouts: se amplía con zoom en pantallas grandes. */
-.widget-vuelos { min-height: 12rem; padding: 1rem; overflow: hidden; }
+/* Buscador de vuelos de Travelpayouts: se amplía con zoom en pantallas grandes.
+   Va sobre un panel claro de la marca para que el formulario y los billetes
+   (que Travelpayouts dibuja en claro) se lean bien y no queden como un parche.
+   Los colores de dentro se ajustan en Travelpayouts › White Label › Design:
+   tarjetas #FFFFFF, botón #14808A, texto del botón #FFFFFF, enlaces #127A83,
+   iconos #8C6D24, texto principal #172D43, bordes #C9D6E2, radio 12 px. */
+.widget-vuelos {
+  min-height: 12rem; padding: 1rem; overflow: hidden;
+  background: #e8eef4; color: #172D43; border-color: #c9d6e2; border-radius: 1rem;
+  color-scheme: light;
+}
 .widget-vuelos > div { zoom: var(--escala); }
 
 /* Tarjetas de proveedores (pantalla Más). */

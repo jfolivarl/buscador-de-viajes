@@ -1,82 +1,209 @@
 <!DOCTYPE html>
 <!--
-  Buscador de viajes · J. F. Olivar
-  Herramienta de trabajo de agente de viajes: vuelos y alojamiento con precios
-  dentro de la página, ficha del destino y accesos a proveedores.
-
-  Estructura
-    - Cabecera con las tres pantallas: Vuelos, Hoteles y Extras.
-    - Cada pantalla es una <section class="vista"> con su hash (#vuelos, …).
-    - Hoteles y Extras comparten destino y fechas (campos con data-campo).
-    - La lógica está en main.js y los estilos en style.css.
-
-  Publicada en https://jfolivarl.github.io/buscador-de-viajes/
+  Portada del Buscador de viajes · J. F. Olivar
+  Recorrido con el scroll: ventanilla (sube la persiana), nubes y bahía, costa, playa, montaña, desierto y noche.
+  Los cuadrados y la barra de abajo abren buscador.html dentro de un panel
+  (#vuelos, #hoteles, #extras), con Atrás y Adelante del navegador.
+  El guion de la animación está en el objeto «guion» del script: cada elemento
+  tiene puntos clave [progreso del scroll, valor].
 -->
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Buscador de viajes · J. F. Olivar</title>
-  <meta name="description" content="Buscador de viajes de agente: vuelos y hoteles con precios en la misma página, y extras del destino: ficha práctica, trenes, excursiones y entradas.">
-  <meta name="author" content="Juan Felipe Olivar Londoño">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buscador de viajes · J. F. Olivar</title>
+<meta name="claude:search" content="Portada del Buscador de viajes que se recorre con el scroll como un vídeo: en la pared de la cabina sube la persiana de la ventanilla y la cámara la atraviesa, baja por la costa hasta la playa y sigue a montaña y desierto. En cada escena hay un cuadrado transparente de Vuelos, Hoteles o Extras que abre el buscador dentro de la misma página. Azul oscuro, turquesa y dorado.">
+<meta name="description" content="Vuelos, hoteles y extras en una sola página. Un recorrido desde la ventanilla del avión hasta tu destino.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b1722">
+<meta name="author" content="Juan Felipe Olivar Londoño">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Buscador de viajes · J. F. Olivar">
+<meta property="og:description" content="Vuelos, hoteles y extras en una sola página.">
+<meta property="og:locale" content="es_ES">
+<meta property="og:url" content="https://jfolivarl.github.io/buscador-de-viajes/">
+<meta property="og:image" content="https://jfolivarl.github.io/buscador-de-viajes/og-portada.jpg">
+<link rel="canonical" href="https://jfolivarl.github.io/buscador-de-viajes/">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Buscador">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0f1e2d; --surface: #13263a; --card: #172D43; --head: #0b1722;
+    --titulo: #e8eef4; --texto: #dbe3ea; --muted: #9fb0c0; --line: #27405a;
+    --acento: #14808A; --acento-hover: #17909b; --turquesa: #3CC0CA; --dorado: #D6AD55;
+    --cristal: rgba(23, 45, 67, .55);
+    --cristal-borde: rgba(232, 238, 244, .35);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+  html { font-size: 100%; background: var(--bg); }
+  /* Televisión y pantallas muy grandes: todo crece en proporción */
+  @media (min-width: 1920px) { html { font-size: 125%; } }
+  @media (min-width: 2560px) { html { font-size: 160%; } }
+  @media (min-width: 3840px) { html { font-size: 240%; } }
+  body { background: var(--bg); color: var(--texto); font: 1rem/1.5 Roboto, system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  a { color: inherit; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .ico { width: 1.15rem; height: 1.15rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+  :focus-visible { outline: 2px solid var(--turquesa); outline-offset: 3px; }
 
-  <!-- Siempre en modo oscuro, tenga el dispositivo el modo que tenga.
-       «only dark» impide que el navegador la oscurezca o aclare por su cuenta;
-       darkreader-lock hace lo mismo con extensiones de modo oscuro. -->
-  <meta name="color-scheme" content="only dark">
-  <meta name="darkreader-lock">
-  <meta name="theme-color" content="#0b1722">
+  /* Cabecera */
+  .top { position: fixed; inset: 0 0 auto 0; z-index: 60; display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .75rem 1.1rem; background: rgba(11, 23, 34, .78); border-bottom: 1px solid var(--line); opacity: 0; }
+  .brand { display: flex; align-items: center; gap: .6rem; text-decoration: none; color: var(--titulo); }
+  .brand .logo-svg { width: 2.4rem; height: 2.4rem; }
+  .brand b { font-weight: 700; font-size: 1rem; }
+  .barra { width: 5.5rem; height: 3px; background: rgba(232,238,244,.22); border-radius: 3px; overflow: hidden; }
+  .barra i { display: block; height: 100%; background: var(--dorado); transform-origin: left; transform: scaleX(0); }
 
-  <!-- Vista previa al compartir el enlace -->
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Buscador de viajes · J. F. Olivar">
-  <meta property="og:description" content="Vuelos y alojamiento con precios en la misma página, y ficha del destino.">
-  <meta property="og:locale" content="es_ES">
-  <meta property="og:url" content="https://jfolivarl.github.io/buscador-de-viajes/">
-  <meta property="og:image" content="https://jfolivarl.github.io/buscador-de-viajes/icon-512.png">
-  <link rel="canonical" href="https://jfolivarl.github.io/buscador-de-viajes/">
+  /* Escenario */
+  .recorrido { position: relative; height: 620vh; }
+  .camara { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--card); }
+  .capa { position: absolute; inset: 0; will-change: transform, opacity; background: var(--card); }
+  .capa > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  /* Ambiente dentro de cada ficha, con paralaje suave: jirones de niebla, destello del sol */
+  .bruma { position: absolute; z-index: 2; width: 46vw; height: 9vh; border-radius: 50%; opacity: 0; pointer-events: none; filter: blur(6px); will-change: transform, opacity;
+    background: radial-gradient(ellipse at center, rgba(255, 255, 255, .5) 0, rgba(255, 255, 255, .16) 45%, rgba(255, 255, 255, 0) 70%); }
+  #m-bruma1 { left: 6%; top: 44%; }
+  #m-bruma2 { left: 50%; top: 57%; width: 38vw; }
+  #m-bruma3 { left: 22%; top: 70%; width: 52vw; height: 7vh; }
+  /* jirones junto a la cumbre de la playa (la posición la pone colocarAmbiente) */
+  .pico { left: var(--pico-x, 58%); top: var(--pico-y, 24%); width: 30vw; height: 5vh; margin: -2.5vh 0 0 -15vw; }
+  #p-bruma2 { margin-left: -36vw; margin-top: 2vh; width: 24vw; }
+  #p-bruma3 { margin-left: 4vw; margin-top: 1vh; width: 22vw; height: 4vh; }
+  .destello { position: absolute; z-index: 2; left: var(--sol-x, 20%); top: var(--sol-y, 38%); width: 0; height: 0; opacity: 0; pointer-events: none; mix-blend-mode: screen; will-change: transform, opacity; }
+  .destello > span { position: absolute; left: 0; top: 0; border-radius: 50%; transform: translate(-50%, -50%); }
+  .destello .nucleo { width: 14vmin; height: 14vmin; background: radial-gradient(circle, rgba(255, 246, 220, .95) 0, rgba(255, 214, 150, .5) 25%, rgba(255, 180, 90, 0) 70%); }
+  .destello .raya { width: 160vmax; height: max(2px, .45vmin); border-radius: 0; filter: blur(1px);
+    background: linear-gradient(90deg, rgba(255, 210, 150, 0) 0, rgba(255, 226, 180, .5) 45%, rgba(255, 242, 220, .9) 50%, rgba(255, 226, 180, .5) 55%, rgba(255, 210, 150, 0) 100%); }
+  .destello .f1 { width: 6vmin; height: 6vmin; background: radial-gradient(circle, rgba(120, 220, 230, .28) 0, rgba(120, 220, 230, 0) 70%); }
+  .destello .f2 { width: 12vmin; height: 12vmin; background: radial-gradient(circle, rgba(255, 200, 120, 0) 55%, rgba(255, 200, 120, .22) 66%, rgba(255, 200, 120, 0) 74%); }
+  .destello .f3 { width: 3.5vmin; height: 3.5vmin; background: rgba(214, 173, 85, .28); }
+  .capa.nube { z-index: 9; background: transparent; pointer-events: none; opacity: 0; }
+  .capa.espejo > img { transform: scaleX(-1); }
+  /* Velo azul de marca, plano, para que el texto se lea sobre cualquier foto */
+  .velo::after { content: ""; position: absolute; inset: 0; background: rgba(15, 30, 45, .12); }
+  .tarjeta { overflow: hidden; }
+  #c-playa { z-index: 1; } #c-montana { z-index: 2; transform: translate3d(0,105vh,0); }
+  #c-desierto { z-index: 3; transform: translate3d(0,105vh,0); }
+  #c-noche { z-index: 4; opacity: 0; } #c-medio { z-index: 6; } #c-vista { z-index: 7; }
+  /* Móvil en vertical: ventanilla entera sobre el azul de marca */
+  @media (max-aspect-ratio: 1/1) { #c-vista > img { object-position: 55% 50%; } #c-medio > img { object-position: 40% 50%; } }
 
-  <!-- Instalable como app (iPhone y Android) -->
-  <link rel="icon" href="icon-192.png" type="image/png">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="manifest" href="manifest.webmanifest">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Buscador">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  /* Cortina azul entre escenas */
+  .cortina { position: absolute; inset: 0; z-index: 8; background: var(--card); opacity: 0; pointer-events: none; will-change: opacity; }
 
-  <!--
-    Código de terceros, copiado tal cual lo entrega cada proveedor.
-    No modificar: Travelpayouts lo usa para verificar la web.
-  -->
-  <!-- Travelpayouts Drive: verificación de la web y enlaces de afiliado -->
-  <script nowprocket data-noptimize="1" data-cfasync="false" data-wpfc-render="false" seraph-accel-crit="1" data-no-defer="1" data-cmp-ab="2">
-  (function () {
-      var script = document.createElement("script");
-      script.async = 1;
-      script.setAttribute("data-cmp-ab","2");
-      script.src = 'https://tp-em.com/NjEzOTEw.js?t=613910';
-      document.head.appendChild(script);
-  })();
-</script>
-  <!-- Travelpayouts White Label: buscador de vuelos (widget 25626).
-       Se dibuja dentro de #tpwl-search y #tpwl-tickets, en la pantalla Vuelos. -->
-  <script nowprocket data-noptimize="1" data-cfasync="false" data-wpfc-render="false" seraph-accel-crit="1" data-no-defer="1">
-  (function () {
-        var script = document.createElement("script");
-        script.async = 1;
-        script.type = "module";
-        script.src = "https://tpwdgt.com/wl_web/main.js?wl_id=25626";
-        document.head.appendChild(script);
-      })();
-</script>
+  /* Inicio: pared de la cabina con una ventanilla (dibujada en SVG para que sea nítida a cualquier tamaño) */
+  .cabina { position: absolute; inset: 0; z-index: 20; width: 100%; height: 100%; display: block; pointer-events: none; }
+  .estor-marco { position: absolute; z-index: 21; overflow: hidden; border-radius: 42% / 30%; pointer-events: none; }
+  .estor {
+    position: absolute; inset: 0; display: grid; place-items: center; will-change: transform;
+    background: repeating-linear-gradient(to bottom, #1e3a57 0 .9rem, #172f48 .9rem 1rem);
+  }
+  .estor .logo-svg { width: 42%; height: auto; color: var(--titulo); }
+  .estor .tirador { position: absolute; left: 50%; bottom: 7%; width: 24%; height: .3rem; margin-left: -12%; border-radius: .3rem; background: var(--dorado); }
+  .intro { position: absolute; z-index: 22; left: 0; right: 0; padding: 0 1.4rem; text-align: center; pointer-events: none; will-change: transform, opacity; }
+  #t-marca { top: 7vh; }
+  #t-marca h1 { margin-top: 0; font-size: clamp(1.9rem, 6.5vw, 3.6rem); font-weight: 700; color: var(--titulo); line-height: 1.05; }
+  #t-marca p, #t-ventana p { margin: .45rem auto 0; max-width: 40ch; color: var(--texto); font-size: clamp(.95rem, 2vw, 1.1rem); }
+  #t-ventana { top: 7vh; opacity: 0; }
+  #t-ventana h2 { font-size: clamp(2rem, 6.5vw, 3.8rem); font-weight: 700; color: #fff; line-height: 1.04; }
+  #t-pista { bottom: 6vh; color: var(--dorado); font-size: .95rem; font-weight: 500; }
 
-  <!-- Conexiones anticipadas a los servicios que se usan nada más abrir -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preconnect" href="https://geocoding-api.open-meteo.com">
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  /* Títulos de escena */
+  .punto { display: inline-flex; align-items: center; gap: .5rem; margin-bottom: .55rem; font-size: .88rem; font-weight: 500; color: #fff; }
+  .punto::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: var(--dorado); }
+
+  /* Cuadrado transparente: se pulsa entero y abre el buscador */
+  .cuadro {
+    position: absolute; z-index: 12; left: 50%; bottom: calc(5.4rem + 2vh);
+    width: min(46vw, 25vh, 13.5rem); aspect-ratio: 1; margin-left: calc(min(46vw, 25vh, 13.5rem) / -2);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .55rem; text-align: center; text-decoration: none;
+    padding: 1rem; border-radius: 1.4rem; background: var(--cristal); border: 1px solid var(--cristal-borde);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    color: #fff; opacity: 0; pointer-events: none; will-change: transform, opacity;
+  }
+  .cuadro.activo { pointer-events: auto; }
+  .cuadro b { font-size: clamp(1.3rem, 3.4vh, 1.8rem); font-weight: 700; line-height: 1.1; }
+  .cuadro small { font-size: .88rem; color: var(--texto); max-width: 18ch; }
+  .circulo { --c: clamp(3rem, 8vh, 4.4rem); flex: none; display: grid; place-items: center; width: var(--c); height: var(--c); border-radius: 50%; border: 1px solid var(--dorado); color: var(--dorado); }
+  .circulo .ico { width: 55%; height: 55%; }
+  .mini { display: flex; gap: .5rem; }
+  .mini span { flex: none; display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%; border: 1px solid var(--cristal-borde); color: #fff; }
+  .mini .ico { width: 1.05rem; height: 1.05rem; }
+  @media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+    .cuadro { left: auto; right: 6vw; margin-left: 0; bottom: auto; top: 50%; margin-top: -7rem; width: 14rem; }
+  }
+  @media (hover: hover) { .cuadro:hover { border-color: var(--turquesa); background: rgba(23, 45, 67, .7); } }
+
+
+  /* Barra fija con las tres opciones */
+  .dock {
+    position: absolute; z-index: 30; left: 50%; bottom: 1rem; transform: translateX(-50%);
+    display: flex; gap: .3rem; padding: .3rem; border-radius: 999px; background: rgba(11,23,34,.9); border: 1px solid var(--line);
+    opacity: 0; visibility: hidden;
+  }
+  .pill {
+    display: inline-flex; align-items: center; gap: .4rem; min-height: 2.6rem; padding: .45rem 1rem; border-radius: 999px;
+    font-size: .92rem; font-weight: 500; text-decoration: none; white-space: nowrap;
+    background: transparent; color: var(--titulo); border: 1px solid transparent;
+  }
+  .pill[aria-current="true"] { background: var(--acento); color: #fff; }
+  @media (hover: hover) { .pill:hover { border-color: var(--turquesa); } }
+
+  /* Pantalla final: los tres cuadrados */
+  .final { position: absolute; inset: 0; z-index: 14; display: grid; place-items: center; padding: 5rem 1rem 1.2rem; opacity: 0; pointer-events: none; }
+  .final.activo, .final.activo .cuadro { pointer-events: auto; }
+  .final-in { width: min(100%, 64rem); text-align: center; }
+  .final h2 { font-size: clamp(1.9rem, 5.5vw, 3.4rem); font-weight: 700; color: #fff; line-height: 1.08; text-shadow: 0 2px 16px rgba(11,23,34,.75); }
+  .final-in > p { color: #f1f5f8; margin-top: .4rem; }
+  .trio { margin: 1.4rem auto 0; display: grid; gap: .7rem; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 44rem; }
+  .trio .cuadro { position: relative; left: auto; bottom: auto; right: auto; top: auto; margin: 0; width: 100%; opacity: 0; padding: .7rem; gap: .4rem; }
+  .trio .cuadro small { display: none; }
+  .trio .cuadro b { font-size: clamp(1rem, 3.6vw, 1.6rem); }
+  @media (min-width: 700px) { .trio { gap: 1.2rem; } .trio .cuadro { padding: 1.2rem; gap: .6rem; } .trio .cuadro small { display: inline-flex; } }
+
+  /* Ventana con el buscador dentro de la página */
+  .visor { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; background: var(--head); }
+  .visor[hidden] { display: none; }
+  .visor-cab { display: flex; align-items: center; gap: .5rem; padding: .6rem .8rem; border-bottom: 1px solid var(--line); background: var(--head); }
+  .visor-tit { flex: 1; color: var(--titulo); font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cerrar { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 1px solid rgba(255,255,255,.28); background: transparent; }
+  .fuera { display: inline-flex; align-items: center; gap: .3rem; color: var(--turquesa); font-size: .85rem; text-decoration: none; padding: .4rem; }
+  .visor iframe { flex: 1; width: 100%; border: 0; background: var(--bg); }
+
+  .pie { background: var(--head); color: var(--muted); text-align: center; padding: 2.5rem 1.2rem 3.5rem; font-size: .88rem; border-top: 1px solid var(--line); }
+  .pie a { color: var(--turquesa); }
+
+  /* Pantallas bajas (móvil en horizontal): menos texto para que nada se pise */
+  @media (max-height: 640px) and (orientation: landscape) {
+    .punto { margin-bottom: .3rem; }
+    .cuadro { width: min(40vh, 11rem); left: auto; right: 4vw; margin-left: 0; bottom: 4.2rem; gap: .35rem; padding: .6rem; }
+    .final { padding-top: 4rem; }
+    .trio .cuadro { aspect-ratio: auto; flex-direction: row; padding: .6rem; }
+    .trio .cuadro .circulo { --c: 2.6rem; }
+    .trio .cuadro small { display: none; }
+    .trio { margin-top: .8rem; }
+    .final-in > p { display: none; }
+    .circulo { --c: 2.8rem; }
+    .dock { bottom: .5rem; }
+    #t-marca, #t-ventana { top: 1rem; }
+    #t-marca p, #t-ventana p, #t-marca .punto, #t-ventana .punto { display: none; }
+    #t-marca h1, #t-ventana h2 { font-size: 1.6rem; }
+    #t-ventana h2 br { display: none; }
+    #t-pista { bottom: 1rem; }
+  }
+  @media (max-width: 360px) { .pill { padding: .45rem .7rem; font-size: .85rem; } .brand b { font-size: .92rem; } }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none; } }
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -87,118 +214,382 @@
   <symbol id="i-excursiones" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></symbol>
   <symbol id="i-extras" viewBox="0 0 24 24"><path d="M12 3.5l2.4 5 5.4.6-4 3.7 1.1 5.4L12 15.5l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z"/></symbol>
   <symbol id="i-entradas" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 0 0 4v0a2 2 0 0 1 0 4v2h18v-2a2 2 0 0 1 0-4 2 2 0 0 0 0-4V6H3z"/><path d="M14 6v12" stroke-dasharray="2 2"/></symbol>
+  <symbol id="i-cerrar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
 </svg>
 
-<a class="skip" href="#vista">Saltar al contenido</a>
-
-<!-- Cabecera: logo, fecha y botones de las tres pantallas -->
-<header class="top">
-  <svg class="deco" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><circle cx="100" cy="100" r="95"/><circle cx="100" cy="100" r="75"/><circle cx="100" cy="100" r="55"/><circle cx="100" cy="100" r="35"/><circle cx="100" cy="100" r="15"/></svg>
-  <div class="wrap">
-    <div class="brand">
-      <a href="#vuelos" class="logo" aria-label="Buscador de viajes, ir a Vuelos"><svg class="logo-svg" viewBox="60 60 1120 1134" width="60" height="60" aria-hidden="true" focusable="false"><defs><mask id="logo-m" maskUnits="userSpaceOnUse" x="0" y="0" width="1254" height="1254"><rect width="1254" height="1254" fill="#fff"/><rect x="525" y="60" width="200" height="190" fill="#000"/><circle cx="155" cy="627" r="52" fill="#000"/><circle cx="1083" cy="627" r="52" fill="#000"/><circle cx="615" cy="1090" r="52" fill="#000"/></mask></defs><circle cx="619" cy="627" r="464" fill="none" stroke="#FEBB01" stroke-width="24" mask="url(#logo-m)"/><g fill="#FEBB01"><circle cx="155" cy="627" r="38"/><circle cx="1083" cy="627" r="38"/><circle cx="615" cy="1090" r="38"/><path d="M695 238.6H657.7L595.3 144.1V238.6H558V85.4H595.3L657.7 180.3V85.4H695Z"/></g><path d="M780 750 L895 865" stroke="#FEBB01" stroke-width="92" stroke-linecap="round" fill="none"/><circle cx="580" cy="560" r="245" fill="#0f3f7a" stroke="currentColor" stroke-width="42"/><path fill="#FEBB01" fill-rule="evenodd" d="M584 720 L509 600 A95 95 0 1 1 659 600 Z M538 543 a46 46 0 1 0 92 0 a46 46 0 1 0 -92 0 Z"/></svg></a>
-      <div class="marca">
-        <h1>Buscador de viajes</h1>
-        <p>Vuelos, hoteles y extras en una sola página</p>
-      </div>
-      <p class="fecha" id="hoy"></p>
-    </div>
-    <nav class="pestanas" aria-label="Secciones">
-      <a href="#vuelos" data-vista="vuelos"><svg class="ico" aria-hidden="true"><use href="#i-avion"/></svg>Vuelos</a>
-      <a href="#hoteles" data-vista="hoteles"><svg class="ico" aria-hidden="true"><use href="#i-cama"/></svg>Hoteles</a>
-      <a href="#extras" data-vista="extras"><svg class="ico" aria-hidden="true"><use href="#i-extras"/></svg>Extras</a>
-    </nav>
-  </div>
+<header class="top" id="top">
+  <a class="brand" href="#inicio"><svg class="logo-svg" viewBox="60 60 1120 1134" width="60" height="60" aria-hidden="true" focusable="false"><defs><mask id="logo-m" maskUnits="userSpaceOnUse" x="0" y="0" width="1254" height="1254"><rect width="1254" height="1254" fill="#fff"/><rect x="525" y="60" width="200" height="190" fill="#000"/><circle cx="155" cy="627" r="52" fill="#000"/><circle cx="1083" cy="627" r="52" fill="#000"/><circle cx="615" cy="1090" r="52" fill="#000"/></mask></defs><circle cx="619" cy="627" r="464" fill="none" stroke="#FEBB01" stroke-width="24" mask="url(#logo-m)"/><g fill="#FEBB01"><circle cx="155" cy="627" r="38"/><circle cx="1083" cy="627" r="38"/><circle cx="615" cy="1090" r="38"/><path d="M695 238.6H657.7L595.3 144.1V238.6H558V85.4H595.3L657.7 180.3V85.4H695Z"/></g><path d="M780 750 L895 865" stroke="#FEBB01" stroke-width="92" stroke-linecap="round" fill="none"/><circle cx="580" cy="560" r="245" fill="#0f3f7a" stroke="currentColor" stroke-width="42"/><path fill="#FEBB01" fill-rule="evenodd" d="M584 720 L509 600 A95 95 0 1 1 659 600 Z M538 543 a46 46 0 1 0 92 0 a46 46 0 1 0 -92 0 Z"/></svg><b>Buscador de viajes</b></a>
+  <div class="barra" aria-hidden="true"><i id="barra"></i></div>
 </header>
 
-<main id="vista" tabindex="-1">
+<main id="inicio">
+  <div class="recorrido" id="recorrido">
+    <div class="camara">
 
-<!-- ============ VUELOS: buscador y resultados de Travelpayouts ============ -->
-<section class="vista wrap" data-vista="vuelos" aria-labelledby="t-vuelos">
-  <div class="banner">
-    <img src="vuelos.webp" alt="" width="560" height="355" decoding="async">
-    <p><b id="t-vuelos">Vuelos</b>Escribe origen, destino y fechas: los resultados salen aquí mismo. Al elegir uno, se abre la web donde se compra.</p>
-  </div>
-  <div class="widget-vuelos tarjeta">
-    <div id="tpwl-search"></div>
-    <div id="tpwl-tickets"></div>
-  </div>
-</section>
+      <div class="capa" id="c-noche"><img src="escena-5-buscador-1920.webp" srcset="escena-5-buscador-1920.webp 1920w, escena-5-buscador-2560.webp 2560w, escena-5-buscador-3840.webp 3840w" sizes="(max-aspect-ratio: 1/1) 160vh, 100vw" decoding="async" alt=""></div>
+      <div class="capa tarjeta velo" id="c-desierto"><img src="escena-4-desierto-1920.webp" srcset="escena-4-desierto-1920.webp 1920w, escena-4-desierto-2560.webp 2560w, escena-4-desierto-3840.webp 3840w" sizes="(max-aspect-ratio: 1/1) 160vh, 100vw" decoding="async" alt="Dunas de arena junto al mar al atardecer"><div class="destello" id="d-sol"><span class="raya"></span><span class="nucleo"></span><span class="f1"></span><span class="f2"></span><span class="f3"></span></div></div>
+      <div class="capa tarjeta velo" id="c-montana"><img src="escena-3-montana-1920.webp" srcset="escena-3-montana-1920.webp 1920w, escena-3-montana-2560.webp 2560w, escena-3-montana-3840.webp 3840w" sizes="(max-aspect-ratio: 1/1) 160vh, 100vw" decoding="async" alt="Montañas con palmeras, niebla en el valle y un volcán nevado"><div class="bruma" id="m-bruma1"></div><div class="bruma" id="m-bruma2"></div><div class="bruma" id="m-bruma3"></div></div>
+      <div class="capa velo" id="c-playa"><img src="escena-2-playa-1920.webp" srcset="escena-2-playa-1920.webp 1920w, escena-2-playa-2560.webp 2560w, escena-2-playa-3840.webp 3840w" sizes="(max-aspect-ratio: 1/1) 160vh, 100vw" decoding="async" alt="Cala de agua turquesa con playa de arena y bosque"><div class="bruma pico" id="p-bruma"></div><div class="bruma pico" id="p-bruma2"></div><div class="bruma pico" id="p-bruma3"></div></div>
+      <div class="capa velo" id="c-medio"><img src="escena-1m-costa-1920.webp" srcset="escena-1m-costa-1920.webp 1920w, escena-1m-costa-2560.webp 2560w, escena-1m-costa-3840.webp 3840w" sizes="(max-aspect-ratio: 1/1) 160vh, 100vw" decoding="async" alt="Costa turquesa con selva entre nubes, más cerca"></div>
+      <div class="capa velo" id="c-vista"><img src="escena-1a-vista-1920.webp" srcset="escena-1a-vista-1920.webp 1920w, escena-1a-vista-2560.webp 2560w, escena-1a-vista-3840.webp 3840w" sizes="(max-aspect-ratio: 1/1) 160vh, 100vw" decoding="async" alt="Nubes y bahía turquesa vistas desde muy arriba por la ventanilla"></div>
 
-<!-- ============ HOTELES: formulario, mapa de Stay22 y enlace a Booking ============ -->
-<section class="vista wrap" data-vista="hoteles" aria-labelledby="t-hoteles" hidden>
-  <div class="banner">
-    <img src="alojamiento.webp" alt="" width="560" height="392" loading="lazy" decoding="async">
-    <p><b id="t-hoteles">Hoteles</b>Hoteles y apartamentos con su precio en el mapa, para tus fechas y viajeros.</p>
-  </div>
-  <form class="tarjeta busqueda" id="form-hoteles" autocomplete="off" novalidate>
-    <div class="fila">
-      <label class="campo"><span>Destino</span><input data-campo="destino" list="destinos" placeholder="ej. Tenerife" enterkeyhint="next"></label>
-    </div>
-    <div class="fila fechas">
-      <label class="campo"><span>Entrada</span><input data-campo="entrada" type="date"></label>
-      <label class="campo"><span>Salida</span><input data-campo="salida" type="date"></label>
-    </div>
-    <div class="fila">
-      <label class="campo corto"><span>Adultos</span><input data-campo="adultos" type="number" min="1" max="9" value="2" inputmode="numeric"></label>
-      <label class="campo"><span>Edades de los niños</span><input data-campo="ninos" placeholder="ej. 5, 8" inputmode="numeric"></label>
-      <label class="campo corto"><span>Habitaciones</span><input data-campo="habitaciones" type="number" min="1" max="9" value="1" inputmode="numeric"></label>
-    </div>
-    <p class="aviso" data-aviso role="status"></p>
-  </form>
-  <p id="hoteles-vacio" class="vacio">Escribe el destino para ver los alojamientos.</p>
-  <div class="marco-externo mapa-hoteles" id="caja-hoteles" hidden><iframe id="mapa-hoteles" title="Mapa de alojamientos con precios"></iframe></div>
-  <a class="cta" id="comparar-booking" href="https://www.booking.com/" target="_blank" rel="noopener" hidden>Comparar en Booking<svg class="ico" aria-hidden="true"><use href="#i-flecha"/></svg></a>
-</section>
+      <!-- Nubes que se cruzan al bajar (recortadas de una foto, con el centro despejado) -->
+      <div class="capa nube" id="c-nube1"><img src="nubes-densas.webp" alt="" decoding="async"></div>
+      <div class="capa nube espejo" id="c-nube2"><img src="nubes-paso.webp" alt="" decoding="async"></div>
+      <div class="cortina" id="cortina"></div>
 
-<!-- ============ EXTRAS: ficha del destino y proveedores (se rellenan desde main.js) ============ -->
-<section class="vista wrap" data-vista="extras" aria-labelledby="t-extras" hidden>
-  <div class="banner">
-    <img src="excursiones.webp" alt="" width="560" height="287" loading="lazy" decoding="async">
-    <p><b id="t-extras">Extras</b>Lo práctico del destino y accesos a trenes, excursiones y entradas.</p>
-  </div>
-  <form class="tarjeta busqueda" id="form-extras" autocomplete="off" novalidate>
-    <div class="fila">
-      <label class="campo"><span>Destino</span><input data-campo="destino" list="destinos" placeholder="ej. Tenerife" enterkeyhint="next"></label>
-    </div>
-    <div class="fila fechas">
-      <label class="campo"><span>Desde</span><input data-campo="entrada" type="date"></label>
-      <label class="campo"><span>Hasta</span><input data-campo="salida" type="date"></label>
-    </div>
-    <p class="nota">Destino y fechas son los mismos que en Hoteles.</p>
-  </form>
+      <!-- Inicio: pared de la cabina, ventanilla con estor y textos -->
+      <svg class="cabina" id="cabina" aria-hidden="true" focusable="false">
+        <path id="pared" fill="#172D43" fill-rule="evenodd"/>
+        <rect id="marco" fill="none" stroke="#1c3651"/>
+        <rect id="borde" fill="none" stroke="#2a4a6a" stroke-width="1"/>
+        <rect id="filo" fill="none" stroke="#D6AD55" stroke-width="2"/>
+        <rect id="marco-i" class="lateral" fill="none" stroke="#1c3651"/><rect id="borde-i" class="lateral" fill="none" stroke="#2a4a6a" stroke-width="1"/><rect id="filo-i" class="lateral" fill="none" stroke="#D6AD55" stroke-width="2"/>
+        <rect id="marco-d" class="lateral" fill="none" stroke="#1c3651"/><rect id="borde-d" class="lateral" fill="none" stroke="#2a4a6a" stroke-width="1"/><rect id="filo-d" class="lateral" fill="none" stroke="#D6AD55" stroke-width="2"/>
+      </svg>
+      <div class="estor-marco" id="estor-marco"><div class="estor" id="estor"><svg class="logo-svg" viewBox="60 60 1120 1134" width="60" height="60" aria-hidden="true" focusable="false"><defs><mask id="logo-e" maskUnits="userSpaceOnUse" x="0" y="0" width="1254" height="1254"><rect width="1254" height="1254" fill="#fff"/><rect x="525" y="60" width="200" height="190" fill="#000"/><circle cx="155" cy="627" r="52" fill="#000"/><circle cx="1083" cy="627" r="52" fill="#000"/><circle cx="615" cy="1090" r="52" fill="#000"/></mask></defs><circle cx="619" cy="627" r="464" fill="none" stroke="#FEBB01" stroke-width="24" mask="url(#logo-e)"/><g fill="#FEBB01"><circle cx="155" cy="627" r="38"/><circle cx="1083" cy="627" r="38"/><circle cx="615" cy="1090" r="38"/><path d="M695 238.6H657.7L595.3 144.1V238.6H558V85.4H595.3L657.7 180.3V85.4H695Z"/></g><path d="M780 750 L895 865" stroke="#FEBB01" stroke-width="92" stroke-linecap="round" fill="none"/><circle cx="580" cy="560" r="245" fill="#0f3f7a" stroke="currentColor" stroke-width="42"/><path fill="#FEBB01" fill-rule="evenodd" d="M584 720 L509 600 A95 95 0 1 1 659 600 Z M538 543 a46 46 0 1 0 92 0 a46 46 0 1 0 -92 0 Z"/></svg><span class="tirador"></span></div></div>
+      <div class="estor-marco lateral" id="estor-i"><div class="estor" id="estor-li"><span class="tirador"></span></div></div>
+      <div class="estor-marco lateral" id="estor-d"><div class="estor" id="estor-ld"><span class="tirador"></span></div></div>
+      <div class="intro" id="t-marca"><span class="punto">Bienvenido a bordo</span><h1>Buscador de viajes</h1><p>Vuelos, hoteles y extras en una sola página</p></div>
+      <div class="intro" id="t-ventana"><span class="punto">Embarque</span><h2>Tu viaje empieza <br>en la ventanilla</h2><p>Sube la persiana y mira hacia fuera.</p></div>
+      <p class="intro" id="t-pista">Desliza para subir la persiana ↓</p>
 
-  <div class="head"><i></i><h2>Tu destino</h2></div>
-  <p id="ficha-estado" class="vacio">Escribe un destino para ver su ficha.</p>
-  <div id="ficha" class="tarjeta" hidden>
-    <h3 id="ficha-titulo" class="ficha-titulo"></h3>
-    <div class="datos" id="datos"></div>
-    <h4 class="sub" id="tiempo-titulo">Tiempo</h4>
-    <div id="tiempo"></div>
-    <h4 class="sub">Festivos durante el viaje</h4>
-    <ul id="festivos" class="festivos"></ul>
-    <h4 class="sub">Mapa</h4>
-    <div class="marco-externo mapa"><iframe id="mapa" title="Mapa del destino" loading="lazy" referrerpolicy="no-referrer"></iframe></div>
-    <div class="acciones" id="enlaces-destino"></div>
+      <!-- Títulos -->
+
+      <!-- Cuadrados de cada escena -->
+      <a class="cuadro" id="q-vuelos" href="#vuelos"><span class="circulo"><svg class="ico" aria-hidden="true"><use href="#i-avion"/></svg></span><b>Vuelos</b><small>Origen, destino y fechas</small></a>
+      <a class="cuadro" id="q-hoteles" href="#hoteles"><span class="circulo"><svg class="ico" aria-hidden="true"><use href="#i-cama"/></svg></span><b>Hoteles</b><small>Mapa con precios</small></a>
+      <a class="cuadro" id="q-extras" href="#extras"><span class="circulo"><svg class="ico" aria-hidden="true"><use href="#i-extras"/></svg></span><b>Extras</b>
+        <span class="mini"><span title="Trenes"><svg class="ico" aria-hidden="true"><use href="#i-trenes"/></svg></span><span title="Excursiones"><svg class="ico" aria-hidden="true"><use href="#i-excursiones"/></svg></span><span title="Entradas"><svg class="ico" aria-hidden="true"><use href="#i-entradas"/></svg></span></span>
+        </a>
+      <a class="cuadro" id="q-todo" href="#hoteles"><span class="circulo"><svg class="ico" aria-hidden="true"><use href="#i-excursiones"/></svg></span><b>Tu viaje completo</b><small>Vuelo, hotel y extras</small></a>
+
+      <!-- Final -->
+      <div class="final" id="t-final">
+        <div class="final-in">
+          <span class="punto">Buscador de viajes</span>
+          <h2>¿A dónde vamos?</h2>
+          <p>Elige por dónde empezar.</p>
+          <div class="trio">
+            <a class="cuadro" id="f1" href="#vuelos"><span class="circulo"><svg class="ico" aria-hidden="true"><use href="#i-avion"/></svg></span><b>Vuelos</b><small>Aerolíneas y agencias</small></a>
+            <a class="cuadro" id="f2" href="#hoteles"><span class="circulo"><svg class="ico" aria-hidden="true"><use href="#i-cama"/></svg></span><b>Hoteles</b><small>Mapa con precios</small></a>
+            <a class="cuadro" id="f3" href="#extras"><span class="circulo"><svg class="ico" aria-hidden="true"><use href="#i-extras"/></svg></span><b>Extras</b><small>Trenes, excursiones y entradas</small></a>
+          </div>
+        </div>
+      </div>
+
+
+      <nav class="dock" id="dock" aria-label="Opciones del buscador">
+        <a class="pill" data-op="vuelos" href="#vuelos"><svg class="ico" aria-hidden="true"><use href="#i-avion"/></svg>Vuelos</a>
+        <a class="pill" data-op="hoteles" href="#hoteles"><svg class="ico" aria-hidden="true"><use href="#i-cama"/></svg>Hoteles</a>
+        <a class="pill" data-op="extras" href="#extras"><svg class="ico" aria-hidden="true"><use href="#i-extras"/></svg>Extras</a>
+      </nav>
+    </div>
   </div>
 
-  <div id="extras-lista"></div>
-</section>
-
-<datalist id="destinos"></datalist>
+  <footer class="pie"><p>Hecho por <a href="https://jfolivarl.github.io/" target="_blank" rel="noopener">Juan Felipe Olivar Londoño</a> · Los precios se confirman en la web de cada proveedor.</p></footer>
 </main>
 
-<footer class="pie"><div class="wrap">
-  <p>Los precios son de cada web y se confirman al reservar. Datos del destino: Open-Meteo, Frankfurter, Nager.Date y OpenStreetMap. Vuelos: Travelpayouts. Hoteles: Stay22.</p>
-  <p>Hecho por <a href="https://jfolivarl.github.io/">Juan Felipe Olivar Londoño</a></p>
-</div></footer>
-
-<!-- Aviso de cookies de terceros; se muestra una sola vez -->
-<div class="cookies" id="cookies" role="region" aria-label="Aviso de cookies" hidden>
-  <p>Esta web usa cookies de Travelpayouts y Stay22 para mostrar vuelos y hoteles. Tus búsquedas solo se guardan en este navegador.</p>
-  <button type="button" class="pill" id="cookies-ok">Entendido</button>
+<!-- El buscador, dentro de la página -->
+<div class="visor" id="visor" role="dialog" aria-modal="true" aria-label="Buscador de viajes" hidden>
+  <div class="visor-cab">
+    <b class="visor-tit" id="visor-tit">Buscador de viajes</b>
+    <a class="fuera" id="fuera" href="buscador.html" target="_blank" rel="noopener">Pestaña nueva <svg class="ico" aria-hidden="true"><use href="#i-flecha"/></svg></a>
+    <button class="cerrar" type="button" id="cerrar" aria-label="Cerrar"><svg class="ico" aria-hidden="true"><use href="#i-cerrar"/></svg></button>
+  </div>
+  <iframe id="marco-buscador" title="Buscador de viajes" allow="geolocation"></iframe>
 </div>
 
-<script src="main.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* En GitHub Pages el buscador está al lado (misma web); en otros sitios, con su dirección completa */
+  var BUSCADOR = /github\.io$/.test(location.hostname) ? 'buscador.html' : 'https://jfolivarl.github.io/buscador-de-viajes/buscador.html';
+  var OPCIONES = ['vuelos', 'hoteles', 'extras'];
+  var recorrido = document.getElementById('recorrido');
+  var barra = document.getElementById('barra');
+  var reducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var pendiente = false;
+
+  /* curva suave (seno): arranca y frena sin tirones */
+  function suave(t) { return -(Math.cos(Math.PI * t) - 1) / 2; }
+  function valor(c, p) {
+    if (p <= c[0][0]) return c[0][1];
+    for (var i = 1; i < c.length; i++) {
+      if (p <= c[i][0]) { var a = c[i - 1], b = c[i]; return a[1] + (b[1] - a[1]) * suave((p - a[0]) / (b[0] - a[0])); }
+    }
+    return c[c.length - 1][1];
+  }
+  function ventana(a, b, c, d) { return [[a, 0], [b, 1], [c, 1], [d, 0]]; }
+
+  /* Guion (p de 0 a 1). s escala, o opacidad, x/y desplazamiento en vw/vh, r esquinas, b brillo */
+  var guion = {
+    'top':         { o: [[0.10, 0], [0.13, 1]] },
+    /* Inicio: sube el estor, cambia el texto y la cámara atraviesa la ventanilla */
+    't-pista':     { o: [[0, 1], [0.012, 0]] },
+    'estor':       { yp: [[0.008, 0], [0.045, -101]] },
+    'estor-li':    { yp: [[0.016, 0], [0.055, -101]] },
+    'estor-ld':    { yp: [[0.022, 0], [0.06, -101]] },
+    't-marca':     { o: [[0.015, 1], [0.03, 0]], y: [[0.015, 0], [0.03, -3]] },
+    't-ventana':   { o: ventana(0.03, 0.04, 0.06, 0.075), y: [[0.03, 3], [0.04, 0], [0.075, -4]] },
+    'cabina':      { cam: [[0.065, 0], [0.13, 2.78]] },  /* escala en logaritmo: el acercamiento va a velocidad constante */
+    /* Descenso continuo: al salir por la ventanilla aparece la costa y la cámara baja hasta la playa */
+    /* Descenso: por la ventanilla se ven las nubes y la bahía; la cámara baja hacia la costa y llega a la playa.
+       zl = [inicio, fin, escala inicial, escala final]: acercamiento a velocidad constante */
+    'c-vista':     { origen: '53% 52%', lejos: [[0.02, 0.7], [0.13, 1]], zl: [0.13, 0.20, 1, 1.5], o: [[0.17, 1], [0.20, 0]] },
+    'c-medio':     { origen: '36% 62%', zl: [0.17, 0.29, 1.05, 1.6], o: [[0.25, 1], [0.29, 0]] },
+    /* nubes que pasan por delante al bajar: crecen más deprisa que el paisaje y se desvanecen */
+    /* muchas nubes al abrir la ventanilla, que se van apartando al bajar */
+    'c-nube1':     { origen: '50% 50%', s: [[0.0, 1], [0.09, 1.1], [0.17, 2.8]], o: [[0.0, 0.9], [0.10, 0.9], [0.17, 0]] },
+    'c-nube2':     { origen: '50% 50%', s: [[0.09, 1], [0.23, 2.8]], o: [[0.09, 0], [0.12, 0.75], [0.17, 0.55], [0.23, 0]] },
+    'q-vuelos':    { o: ventana(0.15, 0.18, 0.25, 0.28), y: [[0.15, 5], [0.18, 0], [0.28, -3]], s: [[0.15, 0.92], [0.18, 1]] },
+    /* cortina azul: desierto → noche */
+    'cortina':     { o: [[0.86, 0], [0.88, 1], [0.89, 1], [0.91, 0]] },
+    /* Escenas como fichas: cada una sube encima de la anterior, que se encoge, se redondea y se oscurece */
+    'c-playa':     { origen: '58% 25%', s: [[0.25, 1], [0.52, 1.12], [0.59, 0.9]], r: [[0.52, 0], [0.59, 28]], b: [[0.52, 1], [0.59, 0.55]] },  /* zoom suave hacia la montaña */
+    'q-hoteles':   { o: ventana(0.30, 0.33, 0.51, 0.54), y: [[0.30, 5], [0.33, 0], [0.54, -3]], s: [[0.30, 0.92], [0.33, 1]] },
+    'c-montana':   { y: [[0.52, 105], [0.59, 0]], s: [[0.52, 0.88], [0.59, 1], [0.69, 1.02], [0.76, 0.9]], r: [[0.52, 28], [0.59, 0], [0.69, 0], [0.76, 28]], b: [[0.69, 1], [0.76, 0.55]] },
+    'q-extras':    { o: ventana(0.59, 0.62, 0.68, 0.71), y: [[0.59, 5], [0.62, 0], [0.71, -3]], s: [[0.59, 0.92], [0.62, 1]] },
+    'c-desierto':  { y: [[0.69, 105], [0.76, 0]], s: [[0.69, 0.88], [0.76, 1], [0.86, 1.04]], r: [[0.69, 28], [0.76, 0]] },
+    /* ambiente: tres jirones de niebla en la montaña, uno junto a la cumbre en la playa y destello de sol en el desierto */
+    'm-bruma1':    { x: [[0.52, -3], [0.78, 3]], o: [[0.56, 0], [0.61, 0.45], [0.72, 0.45], [0.77, 0]] },
+    'm-bruma2':    { x: [[0.52, 2], [0.78, -3]], o: [[0.57, 0], [0.62, 0.35], [0.72, 0.35], [0.77, 0]] },
+    'm-bruma3':    { x: [[0.52, -1.5], [0.78, 2.5]], o: [[0.58, 0], [0.63, 0.3], [0.72, 0.3], [0.77, 0]] },
+    'p-bruma':     { x: [[0.26, -1], [0.56, 2]], o: [[0.28, 0], [0.33, 0.45], [0.50, 0.45], [0.55, 0]] },
+    'p-bruma2':    { x: [[0.26, 1], [0.56, -1.5]], o: [[0.29, 0], [0.34, 0.35], [0.50, 0.35], [0.55, 0]] },
+    'p-bruma3':    { x: [[0.26, -0.5], [0.56, 2.5]], o: [[0.30, 0], [0.35, 0.3], [0.50, 0.3], [0.55, 0]] },
+    'd-sol':       { x: [[0.70, -1.5], [0.90, 1.5]], o: [[0.71, 0], [0.77, 0.9], [0.86, 0.9], [0.89, 0]] },
+    'q-todo':      { o: ventana(0.76, 0.79, 0.84, 0.87), y: [[0.76, 5], [0.79, 0], [0.87, -3]], s: [[0.76, 0.92], [0.79, 1]] },
+    'c-noche':     { origen: '50% 60%', s: [[0.88, 1.15], [0.96, 1]], o: [[0.875, 0], [0.88, 1]] },
+    't-final':     { o: [[0.90, 0], [0.93, 1]] },
+    'f1':          { o: [[0.91, 0], [0.94, 1]], y: [[0.91, 8], [0.94, 0]] },
+    'f2':          { o: [[0.92, 0], [0.95, 1]], y: [[0.92, 8], [0.95, 0]] },
+    'f3':          { o: [[0.93, 0], [0.96, 1]], y: [[0.93, 8], [0.96, 0]] },
+    'dock':        { o: [[0.11, 0], [0.14, 1], [0.88, 1], [0.90, 0]] }
+  };
+
+  var tramos = [[0.12, 0.29, 'vuelos'], [0.29, 0.56, 'hoteles'], [0.56, 0.74, 'extras']];
+  var dockPills = Array.prototype.slice.call(document.querySelectorAll('#dock .pill'));
+  var pulsables = ['q-vuelos', 'q-hoteles', 'q-extras', 'q-todo', 't-final'];
+
+  var lista = Object.keys(guion).map(function (id) {
+    var d = guion[id]; d.nodo = document.getElementById(id); d.id = id;
+    if (d.origen) d.nodo.style.transformOrigin = d.origen;
+    if (reducido) { delete d.s; delete d.x; }
+    return d;
+  });
+
+  /* Cabina: la pared es un rectángulo con el hueco de la ventanilla; al acercarse, todo crece desde el centro del hueco */
+  var svg = document.getElementById('cabina');
+  var estorMarco = document.getElementById('estor-marco');
+  var estorI = document.getElementById('estor-i'), estorD = document.getElementById('estor-d');
+  var laterales = Array.prototype.slice.call(document.querySelectorAll('.lateral'));
+  var piezas = {};
+  var necesaria = 1;  /* escala mínima de la costa para que llene el hueco de la ventanilla */
+  ['pared', 'marco', 'borde', 'filo', 'marco-i', 'borde-i', 'filo-i', 'marco-d', 'borde-d', 'filo-d'].forEach(function (id) { piezas[id] = document.getElementById(id); });
+
+  function caja(el, cx, cy, w, h) {
+    el.setAttribute('x', (cx - w / 2).toFixed(1)); el.setAttribute('y', (cy - h / 2).toFixed(1));
+    el.setAttribute('width', w.toFixed(1)); el.setAttribute('height', h.toFixed(1));
+    el.setAttribute('rx', (w * 0.42).toFixed(1)); el.setAttribute('ry', (h * 0.30).toFixed(1));
+  }
+  function hueco(cx, cy, w, h) {
+    var x = cx - w / 2, y = cy - h / 2, rx = w * 0.42, ry = h * 0.30;
+    return 'M' + (x + rx) + ' ' + y + 'H' + (x + w - rx) + 'A' + rx + ' ' + ry + ' 0 0 1 ' + (x + w) + ' ' + (y + ry) +
+      'V' + (y + h - ry) + 'A' + rx + ' ' + ry + ' 0 0 1 ' + (x + w - rx) + ' ' + (y + h) + 'H' + (x + rx) +
+      'A' + rx + ' ' + ry + ' 0 0 1 ' + x + ' ' + (y + h - ry) + 'V' + (y + ry) + 'A' + rx + ' ' + ry + ' 0 0 1 ' + (x + rx) + ' ' + y + 'Z';
+  }
+  function colocarEstor(el, cx, cy, w, h) {
+    el.style.left = (cx - w / 2) + 'px'; el.style.top = (cy - h / 2) + 'px';
+    el.style.width = w + 'px'; el.style.height = h + 'px';
+  }
+  /* En vertical, una ventanilla; en horizontal (tablet, ordenador, tele, móvil girado), tres */
+  function dibujarCabina(k) {
+    var W = svg.clientWidth, H = svg.clientHeight;
+    var apaisada = W > H, corta = H < 640 && apaisada;
+    var w0 = apaisada ? Math.min(W * 0.2, H * (corta ? 0.46 : 0.5) * 0.7) : Math.min(H * 0.5, W * 0.86) * 0.7;
+    var h0 = w0 / 0.7;
+    var cx = W / 2, cy = H * (corta ? 0.56 : 0.58);
+    var w = w0 * k, h = h0 * k, f = w0 * 0.11 * k, dx = w0 * 1.6 * k;
+    var ancho = apaisada ? dx * 2 + w : w;
+    necesaria = Math.min(1, Math.max((ancho + f * 2) / W, (h + f * 2) / H) * 1.08);
+    var visible = k < 15.5;
+    svg.style.visibility = visible ? 'visible' : 'hidden';
+    laterales.forEach(function (el) { el.style.display = apaisada ? '' : 'none'; });
+    if (!visible) { estorMarco.style.visibility = estorI.style.visibility = estorD.style.visibility = 'hidden'; return; }
+    estorMarco.style.visibility = estorI.style.visibility = estorD.style.visibility = 'visible';
+    var d = 'M-2 -2H' + (W + 2) + 'V' + (H + 2) + 'H-2Z' + hueco(cx, cy, w, h);
+    if (apaisada) d += hueco(cx - dx, cy, w, h) + hueco(cx + dx, cy, w, h);
+    piezas.pared.setAttribute('d', d);
+    /* marco: un aro liso alrededor del filo dorado; la persiana llena el hueco hasta el filo */
+    [['', cx], ['-i', cx - dx], ['-d', cx + dx]].forEach(function (v) {
+      if (v[0] && !apaisada) return;
+      caja(piezas['marco' + v[0]], v[1], cy, w + f, h + f); piezas['marco' + v[0]].setAttribute('stroke-width', f.toFixed(1));
+      caja(piezas['borde' + v[0]], v[1], cy, w + f * 2, h + f * 2);
+      caja(piezas['filo' + v[0]], v[1], cy, w + 2, h + 2);
+    });
+    colocarEstor(estorMarco, cx, cy, w, h);
+    if (apaisada) { colocarEstor(estorI, cx - dx, cy, w, h); colocarEstor(estorD, cx + dx, cy, w, h); }
+  }
+
+
+  var TRAMO_INICIO = 0.52;
+  function progreso() {
+    var r = recorrido.getBoundingClientRect();
+    var total = recorrido.offsetHeight - window.innerHeight;
+    var u = Math.min(1, Math.max(0, -r.top / total));
+    /* Ritmo: el inicio (persiana, ventanilla y bajada hasta la playa, 30 % del guion) usa la mitad
+       del scroll y va pausado; Hoteles, Extras y Tu viaje completo van más rápidos */
+    return u < TRAMO_INICIO ? 0.30 * u / TRAMO_INICIO : 0.30 + 0.70 * (u - TRAMO_INICIO) / (1 - TRAMO_INICIO);
+  }
+
+  /* El guion sigue al scroll con un poco de inercia: los movimientos se suavizan aunque el dedo dé tirones */
+  var pActual = null;
+  function pintar() {
+    pendiente = false;
+    var objetivo = progreso();
+    pActual = (pActual === null || reducido) ? objetivo : pActual + (objetivo - pActual) * 0.16;
+    if (Math.abs(objetivo - pActual) < 0.0003) pActual = objetivo;
+    var p = pActual;
+    barra.style.transform = 'scaleX(' + p.toFixed(3) + ')';
+    lista.forEach(function (d) {
+      if (d.cam) { dibujarCabina(Math.exp(reducido ? (p < 0.13 ? 0 : 2.78) : valor(d.cam, p))); return; }
+      if (d.yp) { d.nodo.style.transform = 'translate3d(0,' + valor(d.yp, p).toFixed(2) + '%,0)'; return; }
+      if (d.s || d.x || d.y || d.zl || d.lejos || d.rot) {
+        var x = d.x ? valor(d.x, p) : 0, y = d.y ? valor(d.y, p) : 0, s = d.s ? valor(d.s, p) : 1;
+        if (d.zl && !reducido) {
+          /* velocidad constante: la escala crece en proporción fija con el scroll */
+          var t = Math.min(1, Math.max(0, (p - d.zl[0]) / (d.zl[1] - d.zl[0])));
+          s = d.zl[2] * Math.pow(d.zl[3] / d.zl[2], t);
+        }
+        if (d.lejos && p < 0.13) s = reducido ? 1 : Math.max(valor(d.lejos, p), necesaria);
+        d.nodo.style.transform = (d.id === 'dock' ? 'translateX(-50%) ' : '') + 'translate3d(' + x.toFixed(2) + 'vw,' + y.toFixed(2) + 'vh,0) scale(' + s.toFixed(4) + ')' + (d.rot ? ' rotate(' + valor(d.rot, p).toFixed(2) + 'deg)' : '');
+      }
+      if (d.o) {
+        var o = valor(d.o, p);
+        d.nodo.style.opacity = o.toFixed(3);
+        if (pulsables.indexOf(d.id) > -1) d.nodo.classList.toggle('activo', o > 0.6);
+        if (d.id === 'dock') d.nodo.style.visibility = o < 0.02 ? 'hidden' : 'visible';
+      }
+      if (d.r) d.nodo.style.borderRadius = valor(d.r, p).toFixed(1) + 'px';
+      if (d.b) d.nodo.style.filter = 'brightness(' + valor(d.b, p).toFixed(3) + ')';
+    });
+    var actual = '';
+    tramos.forEach(function (t) { if (p >= t[0] && p < t[1]) actual = t[2]; });
+    dockPills.forEach(function (a) { a.setAttribute('aria-current', a.getAttribute('data-op') === actual ? 'true' : 'false'); });
+    if (pActual !== objetivo) alScroll();
+  }
+
+  /*
+    Móvil en vertical: todas las fotos del descenso apuntan al mismo punto de la playa.
+    Cada foto se coloca para que su punto (x, y en tanto por uno de la foto) caiga en el mismo
+    sitio de la pantalla (el centro de la ventanilla) y el zoom se hace hacia ese punto.
+    Tablet, ordenador y tele: encuadre normal.
+  */
+  var OBJETIVOS = {
+    'c-vista':  { x: 0.54, y: 0.51, r: 1.6 },
+    'c-medio':  { x: 0.27, y: 0.68, r: 1.5 },
+    'c-playa':  { x: 0.56, y: 0.49, r: 1.6 },  /* montaña nevada entera, palmeras y arena (enlaza con la montaña que viene) */
+    'c-desierto': { x: 0.24, y: 0.49, r: 1.6 }  /* dunas y arena, con el mar solo al fondo */
+  };
+  var movil = window.matchMedia('(max-width: 767px) and (orientation: portrait)');
+  function encuadrar() {
+    var W = window.innerWidth, H = window.innerHeight, Ax = W / 2, Ay = H * 0.49;  /* entre el título y la tarjeta */
+    Object.keys(OBJETIVOS).forEach(function (id) {
+      var capa = document.getElementById(id), img = capa.querySelector('img'), o = OBJETIVOS[id];
+      var d = lista.filter(function (x) { return x.id === id; })[0];
+      if (!movil.matches) {
+        img.removeAttribute('style');
+        capa.style.transformOrigin = d && d.origen ? d.origen : '';
+        return;
+      }
+      /* la foto más pequeña que cubre la pantalla con su punto en (Ax, Ay) */
+      var h = Math.max(H, Ay / o.y, (H - Ay) / (1 - o.y), W / o.r, Ax / (o.x * o.r), (W - Ax) / ((1 - o.x) * o.r));
+      var w = h * o.r;
+      img.style.objectFit = 'fill';
+      img.style.width = w + 'px'; img.style.height = h + 'px';
+      img.style.left = (Ax - o.x * w) + 'px'; img.style.top = (Ay - o.y * h) + 'px';
+      capa.style.transformOrigin = Ax + 'px ' + Ay + 'px';
+    });
+  }
+  /* Posición en la capa de un punto de su foto (fx, fy en tanto por uno), con el encuadre que tenga */
+  function puntoEnCapa(capa, fx, fy, r) {
+    var img = capa.querySelector('img'), W = capa.clientWidth, H = capa.clientHeight;
+    if (img.style.width) return [parseFloat(img.style.left) + fx * parseFloat(img.style.width), parseFloat(img.style.top) + fy * parseFloat(img.style.height)];
+    var dh = Math.max(H, W / r), dw = dh * r;
+    return [(W - dw) / 2 + fx * dw, (H - dh) / 2 + fy * dh];
+  }
+  /* Destello del sol (en la foto del desierto: 13 % y 36 %) con reflejos hacia el centro, como en el objetivo de una cámara;
+     jirón de nube junto a la cumbre de la playa (58 % y 22 %), hacia donde va el zoom */
+  function colocarAmbiente() {
+    var des = document.getElementById('c-desierto'), sol = puntoEnCapa(des, 0.13, 0.36, 1.6);
+    des.style.setProperty('--sol-x', sol[0] + 'px'); des.style.setProperty('--sol-y', sol[1] + 'px');
+    var vx = des.clientWidth / 2 - sol[0], vy = des.clientHeight / 2 - sol[1];
+    [['f1', 0.55], ['f2', 0.95], ['f3', 1.3]].forEach(function (g) {
+      var el = des.querySelector('.' + g[0]); el.style.left = (vx * g[1]) + 'px'; el.style.top = (vy * g[1]) + 'px';
+    });
+    var pla = document.getElementById('c-playa'), pico = puntoEnCapa(pla, 0.58, 0.22, 1.6), foco = puntoEnCapa(pla, 0.58, 0.25, 1.6);
+    pla.style.setProperty('--pico-x', pico[0] + 'px'); pla.style.setProperty('--pico-y', pico[1] + 'px');
+    if (movil.matches) pla.style.transformOrigin = foco[0] + 'px ' + foco[1] + 'px';
+  }
+  encuadrar(); colocarAmbiente();
+  if (movil.addEventListener) movil.addEventListener('change', function () { encuadrar(); colocarAmbiente(); alScroll(); });
+  window.addEventListener('resize', function () { encuadrar(); colocarAmbiente(); });
+
+  function alScroll() { if (!pendiente) { pendiente = true; window.requestAnimationFrame(pintar); } }
+  window.addEventListener('scroll', alScroll, { passive: true });
+  window.addEventListener('resize', alScroll);
+  pintar();
+
+  /* ---- Buscador dentro de la página (#vuelos, #hoteles, #extras) ---- */
+  var visor = document.getElementById('visor');
+  var marco = document.getElementById('marco-buscador');
+  var fuera = document.getElementById('fuera');
+  var titulo = document.getElementById('visor-tit');
+  var NOMBRES = { vuelos: 'Vuelos', hoteles: 'Hoteles', extras: 'Extras' };
+  var abiertoDesdeAqui = false;
+  var ultimoFoco = null;
+
+  function mostrar() {
+    var op = location.hash.slice(1);
+    if (OPCIONES.indexOf(op) === -1) {
+      if (!visor.hidden) { visor.hidden = true; document.body.style.overflow = ''; if (ultimoFoco) ultimoFoco.focus(); }
+      return;
+    }
+    var url = BUSCADOR + '#' + op;
+    /* replace(): cambiar de pantalla dentro del marco no añade pasos al historial,
+       así Atrás cierra el buscador en vez de moverse dentro de él */
+    if (marco.dataset.url !== url) {
+      if (marco.dataset.url) { try { marco.contentWindow.location.replace(url); } catch (e) { marco.src = url; } }
+      else marco.src = url;
+      marco.dataset.url = url;
+    }
+    fuera.href = url;
+    titulo.textContent = 'Buscador de viajes · ' + NOMBRES[op];
+    if (visor.hidden) {
+      ultimoFoco = document.activeElement;
+      visor.hidden = false;
+      document.body.style.overflow = 'hidden';
+      document.getElementById('cerrar').focus();
+    }
+  }
+
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href^="#"]');
+    if (a && OPCIONES.indexOf(a.getAttribute('href').slice(1)) > -1 && visor.hidden) abiertoDesdeAqui = true;
+  });
+
+  function cerrar() {
+    if (abiertoDesdeAqui) { abiertoDesdeAqui = false; history.back(); }
+    else { history.pushState(null, '', location.pathname + location.search); mostrar(); }
+  }
+  document.getElementById('cerrar').addEventListener('click', cerrar);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !visor.hidden) cerrar(); });
+
+  window.addEventListener('hashchange', mostrar);
+  mostrar();
+})();
+</script>
 </body>
 </html>

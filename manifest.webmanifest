@@ -3,7 +3,7 @@
   "short_name": "Buscador",
   "description": "Vuelos, alojamiento, traslados, excursiones y cruceros en todos los buscadores con los datos del viaje.",
   "lang": "es",
-  "start_url": "./",
+  "start_url": "buscador.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0f1e2d",
