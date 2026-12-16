@@ -43,6 +43,26 @@
   /** Etiqueta de campaña para distinguir en Stay22 las visitas de esta web. */
   const STAY22_CAMPANA = 'buscador-de-viajes';
 
+  /**
+   * Aspecto del mapa de Stay22 con los colores de la marca: mapa oscuro,
+   * botones y precios en turquesa, chincheta dorada. La búsqueda ya se hace
+   * con el formulario propio, así que se oculta la barra de búsqueda del mapa.
+   */
+  const STAY22_ESTILO = {
+    mapstyle: 'dark',
+    maincolor: '14808A',
+    hotelscolor: '14808A',
+    hotelsfontcolor: 'FFFFFF',
+    rentalscolor: '127A83',
+    chpincolor: 'D6AD55',
+    chpinfontcolor: '172D43',
+    bordercolor: '27405A',
+    loadingbarcolor: 'D6AD55',
+    fontcolor: '172D43',
+    hidesearchbar: 'true',
+    hidesettings: 'true'
+  };
+
   /** Pantallas disponibles; coinciden con el hash de la URL (#vuelos, …). */
   const VISTAS = ['vuelos', 'hoteles', 'extras'];
   const VISTA_INICIAL = 'vuelos';
@@ -363,6 +383,7 @@
 
     // El mapa de hoteles solo se carga cuando se va a ver.
     if (vista === 'hoteles') pintarHoteles();
+    if (vista === 'extras') window.requestAnimationFrame(ajustarMapaDestino);
   }
 
   /** Fecha de hoy en la cabecera («jueves, 10 de diciembre»). */
@@ -398,7 +419,7 @@
    * @param {?{latitude: number, longitude: number, name: string}} geo
    */
   function enlaceMapaStay22(b, geo) {
-    const q = new URLSearchParams({ aid: STAY22_AID, campaign: STAY22_CAMPANA, adults: String(b.adultos) });
+    const q = new URLSearchParams({ aid: STAY22_AID, campaign: STAY22_CAMPANA, adults: String(b.adultos), ...STAY22_ESTILO });
     if (geo) {
       q.set('lat', String(geo.latitude));
       q.set('lng', String(geo.longitude));
@@ -770,14 +791,93 @@
     }));
   }
 
-  /** Mapa de OpenStreetMap centrado en el destino. */
+  /* ---------------------------------------------------------------------------
+   * Mapa del destino con Leaflet, con el mismo aspecto que el visor de viajes
+   * (mis-viajes): fondo gris oscuro de Esri teñido de azul, o satélite;
+   * botones redondos y chincheta turquesa. Sin claves ni cuentas.
+   * ------------------------------------------------------------------------ */
+  const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
+  const ATRIB_OSM = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
+  const ATRIB_ESRI = '© <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a>';
+  const ICONOS_MAPA = {
+    mas: '<path d="M12 5v14M5 12h14"/>',
+    menos: '<path d="M5 12h14"/>',
+    capas: '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
+    centrar: '<circle cx="12" cy="12" r="3.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>'
+  };
+  const PIN_SVG = '<svg viewBox="0 0 34 42" aria-hidden="true"><path class="pin-sombra" d="M17 42S2.5 27.5 2.5 17a14.5 14.5 0 0 1 29 0C31.5 27.5 17 42 17 42z"/><path d="M17 41S2.5 26.5 2.5 16a14.5 14.5 0 0 1 29 0C31.5 26.5 17 41 17 41z"/><circle cx="17" cy="16" r="5.5"/></svg>';
+
+  /** @type {?{mapa: Object, pin: ?Object, centro: ?Array<number>}} */
+  let mapaDestino = null;
+
+  /** Crea el mapa la primera vez que hace falta. Devuelve null si Leaflet no cargó. */
+  function prepararMapaDestino() {
+    if (mapaDestino) return mapaDestino;
+    if (typeof window.L === 'undefined') return null;
+    const L = window.L;
+    const el = $('mapa');
+    const tactil = window.matchMedia('(pointer: coarse)').matches;
+    // En móvil, un dedo mueve la página y dos dedos mueven y acercan el mapa.
+    const mapa = L.map(el, { zoomControl: false, scrollWheelZoom: false, dragging: !tactil, tapTolerance: 15, zoomSnap: 0.5, minZoom: 2, maxZoom: 19 });
+    mapa.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
+
+    const gris = L.layerGroup([
+      L.tileLayer(`${ESRI}Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}`, { maxNativeZoom: 16, maxZoom: 19, className: 'capa-azul', attribution: `${ATRIB_ESRI}, HERE, Garmin · ${ATRIB_OSM}` }),
+      L.tileLayer(`${ESRI}Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}`, { maxNativeZoom: 16, maxZoom: 19, className: 'capa-azul' })
+    ]);
+    const satelite = L.layerGroup([
+      L.tileLayer(`${ESRI}World_Imagery/MapServer/tile/{z}/{y}/{x}`, { maxNativeZoom: 19, maxZoom: 19, attribution: `Imágenes ${ATRIB_ESRI}, Maxar, Earthstar Geographics` }),
+      L.tileLayer(`${ESRI}Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}`, { maxNativeZoom: 19, maxZoom: 19 })
+    ]);
+    let base = gris.addTo(mapa);
+
+    const controles = L.DomUtil.create('div', 'm-ctrl', el);
+    const boton = (accion, etiqueta) => `<button type="button" data-m="${accion}" aria-label="${etiqueta}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICONOS_MAPA[accion]}</svg></button>`;
+    controles.innerHTML = boton('mas', 'Acercar') + boton('menos', 'Alejar') + boton('centrar', 'Volver al destino') + boton('capas', 'Cambiar a satélite');
+    L.DomEvent.disableClickPropagation(controles);
+    controles.addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      const accion = btn.dataset.m;
+      if (accion === 'mas') mapa.zoomIn();
+      else if (accion === 'menos') mapa.zoomOut();
+      else if (accion === 'centrar' && mapaDestino.centro) mapa.setView(mapaDestino.centro, 12);
+      else if (accion === 'capas') {
+        const aSatelite = base === gris;
+        mapa.removeLayer(base);
+        base = (aSatelite ? satelite : gris).addTo(mapa);
+        btn.setAttribute('aria-pressed', String(aSatelite));
+        btn.setAttribute('aria-label', aSatelite ? 'Cambiar a mapa azul' : 'Cambiar a satélite');
+      }
+    });
+
+    mapaDestino = { mapa, pin: null, centro: null };
+    return mapaDestino;
+  }
+
+  /** Centra el mapa en el destino y pone su chincheta. */
   function pintarMapaDestino(destino) {
-    const margen = 0.08;
-    const caja = [
-      destino.longitude - margen * 1.6, destino.latitude - margen,
-      destino.longitude + margen * 1.6, destino.latitude + margen
-    ].join('%2C');
-    cargarMarco('mapa', `https://www.openstreetmap.org/export/embed.html?bbox=${caja}&layer=mapnik&marker=${destino.latitude}%2C${destino.longitude}`);
+    const m = prepararMapaDestino();
+    if (!m) return;
+    const L = window.L;
+    const centro = [destino.latitude, destino.longitude];
+    m.centro = centro;
+    if (m.pin) m.pin.remove();
+    m.pin = L.marker(centro, {
+      icon: L.divIcon({ className: 'm-pin', iconSize: [34, 42], iconAnchor: [17, 41], html: PIN_SVG }),
+      keyboard: false,
+      alt: destino.name
+    }).addTo(m.mapa);
+    // El mapa puede estar en una pantalla oculta: se recalcula su tamaño antes de centrar.
+    m.mapa.invalidateSize();
+    m.mapa.setView(centro, 12, { animate: false });
+  }
+
+  /** Al volver a una pantalla con el mapa, Leaflet necesita recalcular su tamaño. */
+  function ajustarMapaDestino() {
+    if (!mapaDestino) return;
+    mapaDestino.mapa.invalidateSize();
+    if (mapaDestino.centro) mapaDestino.mapa.setView(mapaDestino.centro, mapaDestino.mapa.getZoom(), { animate: false });
   }
 
   /** Enlaces útiles del destino: Exteriores, Wikiviajes y Google Maps. */
@@ -794,6 +894,74 @@
       a.lastChild.textContent = texto;
       return a;
     }));
+  }
+
+  /* ===========================================================================
+   * 7 bis. Del vuelo a Hoteles y Extras
+   * ----------------------------------------------------------------------------
+   * Al buscar un vuelo, el widget de Travelpayouts pone la búsqueda en la URL
+   * (?flightSearch=ZAZ1912MIA2612…: origen, día y mes de ida, destino, día y
+   * mes de vuelta, clase y pasajeros). Con eso se rellenan destino, fechas y
+   * adultos de Hoteles y Extras, que luego se pueden cambiar a mano.
+   * Documentación: https://support.travelpayouts.com/hc/en-us/articles/115003710648
+   * ======================================================================== */
+
+  let ultimoVuelo = '';
+
+  /** Siguiente fecha con ese día y mes a partir de «desde». */
+  function proximaFecha(dia, mes, desde) {
+    let fecha = new Date(desde.getFullYear(), mes - 1, dia);
+    if (fecha < desde) fecha = new Date(desde.getFullYear() + 1, mes - 1, dia);
+    return fecha;
+  }
+
+  /**
+   * Interpreta el código de búsqueda de vuelos de Travelpayouts.
+   * @param {string} codigo
+   * @returns {?{destino: string, ida: Date, vuelta: ?Date, adultos: ?number}}
+   */
+  function leerCodigoVuelo(codigo) {
+    const m = /^([A-Z]{3})(\d{2})(\d{2})([A-Z]{3})(?:(\d{2})(\d{2}))?[a-z]?(\d)?/.exec(codigo || '');
+    if (!m) return null;
+    const ida = proximaFecha(Number(m[2]), Number(m[3]), hoy());
+    const vuelta = m[5] ? proximaFecha(Number(m[5]), Number(m[6]), ida) : null;
+    return { destino: ciudadPorCodigo.get(m[4]) || m[4], ida, vuelta, adultos: m[7] ? Number(m[7]) : null };
+  }
+
+  /** Si hay una búsqueda de vuelo nueva en la URL, la pasa a Hoteles y Extras. */
+  function tomarFechasDelVuelo() {
+    const codigo = new URLSearchParams(window.location.search).get('flightSearch') || '';
+    if (!codigo || codigo === ultimoVuelo) return;
+    ultimoVuelo = codigo;
+    const vuelo = leerCodigoVuelo(codigo);
+    if (!vuelo) return;
+    ponerValor('destino', vuelo.destino);
+    ponerValor('entrada', aISO(vuelo.ida));
+    // Solo ida: se propone una semana; se puede cambiar.
+    ponerValor('salida', aISO(vuelo.vuelta || sumarDias(vuelo.ida, 7)));
+    if (vuelo.adultos) ponerValor('adultos', String(Math.min(vuelo.adultos, 9)));
+    $$('[data-nota-vuelo]').forEach((nota) => { nota.hidden = false; });
+    alCambiarBusqueda();
+  }
+
+  /** Al cambiar a mano destino o fechas, la nota del vuelo deja de aplicarse. */
+  function ocultarNotaVuelo(evento) {
+    const campo = evento.target && evento.target.dataset && evento.target.dataset.campo;
+    if (campo === 'destino' || campo === 'entrada' || campo === 'salida') $$('[data-nota-vuelo]').forEach((nota) => { nota.hidden = true; });
+  }
+
+  /** Vigila la URL: el widget la cambia sin recargar la página. */
+  function vigilarVuelos() {
+    ['pushState', 'replaceState'].forEach((metodo) => {
+      const original = window.history[metodo];
+      window.history[metodo] = function (...args) {
+        const resultado = original.apply(this, args);
+        window.setTimeout(tomarFechasDelVuelo, 0);
+        return resultado;
+      };
+    });
+    window.addEventListener('popstate', tomarFechasDelVuelo);
+    tomarFechasDelVuelo();
   }
 
   /* ===========================================================================
@@ -819,10 +987,12 @@
 
     ['form-hoteles', 'form-extras'].forEach((id) => {
       $(id).addEventListener('input', alCambiarBusqueda);
+      $(id).addEventListener('input', ocultarNotaVuelo);
       $(id).addEventListener('submit', (e) => e.preventDefault());
     });
     camposDe('entrada').forEach((campo) => campo.addEventListener('change', ajustarSalida));
     window.addEventListener('hashchange', mostrarVista);
+    vigilarVuelos();
   }
 
   iniciar();

@@ -80,6 +80,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://geocoding-api.open-meteo.com">
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="leaflet.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -152,6 +153,7 @@
       <label class="campo"><span>Edades de los niños</span><input data-campo="ninos" placeholder="ej. 5, 8" inputmode="numeric"></label>
       <label class="campo corto"><span>Habitaciones</span><input data-campo="habitaciones" type="number" min="1" max="9" value="1" inputmode="numeric"></label>
     </div>
+    <p class="nota-vuelo" data-nota-vuelo hidden><svg class="ico" aria-hidden="true"><use href="#i-avion"/></svg><span>Fechas y destino tomados de tu vuelo. Puedes cambiarlos.</span></p>
     <p class="aviso" data-aviso role="status"></p>
   </form>
   <p id="hoteles-vacio" class="vacio">Escribe el destino para ver los alojamientos.</p>
@@ -174,6 +176,7 @@
       <label class="campo"><span>Hasta</span><input data-campo="salida" type="date"></label>
     </div>
     <p class="nota">Destino y fechas son los mismos que en Hoteles.</p>
+    <p class="nota-vuelo" data-nota-vuelo hidden><svg class="ico" aria-hidden="true"><use href="#i-avion"/></svg><span>Fechas y destino tomados de tu vuelo. Puedes cambiarlos.</span></p>
   </form>
 
   <div class="head"><i></i><h2>Tu destino</h2></div>
@@ -186,7 +189,7 @@
     <h4 class="sub">Festivos durante el viaje</h4>
     <ul id="festivos" class="festivos"></ul>
     <h4 class="sub">Mapa</h4>
-    <div class="marco-externo mapa"><iframe id="mapa" title="Mapa del destino" loading="lazy" referrerpolicy="no-referrer"></iframe></div>
+    <div class="mapa mapa-leaflet" id="mapa" role="region" aria-label="Mapa del destino"></div>
     <div class="acciones" id="enlaces-destino"></div>
   </div>
 
@@ -207,6 +210,7 @@
   <button type="button" class="pill" id="cookies-ok">Entendido</button>
 </div>
 
+<script src="leaflet.js"></script>
 <script src="main.js"></script>
 </body>
 </html>

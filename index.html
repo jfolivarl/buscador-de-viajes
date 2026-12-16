@@ -584,6 +584,18 @@
   var ultimoFoco = null;
   var scrollGuardado = 0;
 
+  /* Cambia de pantalla dentro del marco sin recargarlo (así no se pierde
+     la búsqueda de vuelos ni el mapa) y sin añadir pasos al historial */
+  function cambiarPantalla(op, url) {
+    try {
+      var w = marco.contentWindow;
+      w.history.replaceState(w.history.state, '', w.location.pathname + w.location.search + '#' + op);
+      w.dispatchEvent(new w.HashChangeEvent('hashchange'));
+    } catch (e) {
+      try { marco.contentWindow.location.replace(url); } catch (e2) { marco.src = url; }
+    }
+  }
+
   function mostrar() {
     var op = location.hash.slice(1);
     if (OPCIONES.indexOf(op) === -1) {
@@ -594,7 +606,7 @@
     /* replace(): cambiar de pantalla dentro del marco no añade pasos al historial,
        así Atrás cierra el buscador en vez de moverse dentro de él */
     if (marco.dataset.url !== url) {
-      if (marco.dataset.url) { try { marco.contentWindow.location.replace(url); } catch (e) { marco.src = url; } }
+      if (marco.dataset.url) { cambiarPantalla(op, url); }
       else marco.src = url;
       marco.dataset.url = url;
     }

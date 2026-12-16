@@ -56,6 +56,12 @@ dentro se cambian en **Travelpayouts › White Label › Design**:
 | Bordes | `#C9D6E2` |
 | Radio de las esquinas | 12 px · fuente Roboto si está en la lista |
 
+### Mapas y fechas compartidas
+
+- **Mapa del destino (Extras):** Leaflet (`leaflet.js`, `leaflet.css`, licencia en `LICENSE-leaflet.txt`), con el mismo aspecto que el visor de viajes: fondo gris oscuro de Esri teñido de azul o satélite, botones redondos y chincheta turquesa. En móvil se mueve con dos dedos para no atrapar el scroll.
+- **Mapa de hoteles (Stay22):** se carga con los colores de la marca (`STAY22_ESTILO` en `main.js`): mapa oscuro, precios en turquesa, chincheta dorada y sin la barra de búsqueda propia (la búsqueda la hace el formulario).
+- **Del vuelo a Hoteles y Extras:** al buscar un vuelo, el widget pone `?flightSearch=…` en la URL; de ahí salen destino, fechas de ida y vuelta y adultos para Hoteles y Extras. Se pueden cambiar a mano después.
+
 ## Qué hace
 
 | Pantalla | Contenido | Origen de los datos |

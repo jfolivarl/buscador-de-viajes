@@ -206,12 +206,11 @@ h4.sub::before { content: ""; flex: none; width: .5rem; height: .5rem; border-ra
   width: calc(100% / var(--escala)); height: calc(100% / var(--escala));
   transform: scale(var(--escala)); transform-origin: 0 0;
 }
-.mapa { width: 100%; aspect-ratio: 16 / 9; max-height: 21.25rem; border-radius: .875rem; }
+.mapa { width: 100%; aspect-ratio: 16 / 9; min-height: 15rem; max-height: 24rem; border-radius: .875rem; }
 .mapa-hoteles { width: 100%; height: min(70vh, 40rem); min-height: 26rem; border-radius: 1rem; }
 
 /* Buscador de vuelos de Travelpayouts: se amplía con zoom en pantallas grandes.
-   Va sobre un panel claro de la marca para que el formulario y los billetes
-   (que Travelpayouts dibuja en claro) se lean bien y no queden como un parche.
+   Va sobre el cristal de la sección; el widget dibuja sus campos y billetes en claro.
    Los colores de dentro se ajustan en Travelpayouts › White Label › Design:
    tarjetas #FFFFFF, botón #14808A, texto del botón #FFFFFF, enlaces #127A83,
    iconos #8C6D24, texto principal #172D43, bordes #C9D6E2, radio 12 px. */
@@ -222,6 +221,35 @@ h4.sub::before { content: ""; flex: none; width: .5rem; height: .5rem; border-ra
   /* (el panel claro anterior se sustituye por el cristal de la sección «Fondos de escena») */
 }
 .widget-vuelos > div { zoom: var(--escala); }
+/* Dentro del widget, controles en claro (como sus propias tarjetas blancas):
+   sin esto heredan el modo oscuro de la página y salen negros */
+.widget-vuelos > div { color-scheme: light; }
+
+/* Nota «fechas tomadas de tu vuelo» en Hoteles y Extras */
+.nota-vuelo { display: flex; align-items: center; gap: .45rem; margin-top: .7rem; padding: .45rem .75rem; border: 1px solid rgba(214, 173, 85, .45); border-radius: .9rem; color: var(--dorado); font-size: .82rem; width: fit-content; max-width: 100%; }
+.nota-vuelo[hidden] { display: none; }
+.nota-vuelo .ico { width: 1rem; height: 1rem; flex: none; }
+
+/* Mapa del destino (Leaflet), con el aspecto del visor de viajes */
+.mapa-leaflet { position: relative; overflow: hidden; border: 1px solid var(--line); background: #0c1925; }
+.leaflet-container { background: #0c1925; font: inherit; color: var(--texto); }
+.leaflet-container a { color: var(--acento-texto); }
+.leaflet-container .leaflet-control-attribution { background: rgba(19, 38, 58, .85); color: var(--muted); font-size: .6rem; line-height: 1.3; border-top-left-radius: 6px; max-width: calc(100% - 3.5rem); }
+.leaflet-container .leaflet-control-attribution a { color: var(--muted); }
+.capa-azul { filter: sepia(1) hue-rotate(170deg) saturate(2.2) brightness(.85); }
+.m-pin { background: none; border: 0; }
+.m-pin svg { display: block; width: 34px; height: 42px; overflow: visible; }
+.m-pin path { fill: #16F9EB; stroke: #172D43; stroke-width: 1.2; }
+.m-pin path.pin-sombra { fill: rgba(11, 23, 34, .4); stroke: none; }
+.m-pin circle { fill: #172D43; }
+.m-ctrl { position: absolute; right: 10px; top: 10px; z-index: 1000; display: flex; flex-direction: column; gap: 6px; }
+.m-ctrl button { display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--titulo); cursor: pointer; box-shadow: 0 1px 3px rgba(0, 0, 0, .5); transition: background-color .2s ease, border-color .2s ease; }
+.m-ctrl button .ico { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.m-ctrl button[aria-pressed="true"] { background: var(--acento); border-color: var(--acento); color: #fff; }
+.m-ctrl button:focus-visible { outline: 2px solid var(--acento-texto); outline-offset: 2px; }
+@media (hover: hover) { .m-ctrl button:hover { border-color: var(--acento-texto); } }
+@media (max-width: 767px) { .m-ctrl { gap: 4px; } .m-ctrl button { width: 34px; height: 34px; } }
+@media (prefers-reduced-motion: reduce) { .m-ctrl button { transition: none; } }
 
 /* Mosaico de proveedores (pantalla Extras): estilos en «Fondos de escena». */
 
