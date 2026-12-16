@@ -64,14 +64,17 @@
   };
 
   /** Pantallas disponibles; coinciden con el hash de la URL (#vuelos, …). */
-  const VISTAS = ['vuelos', 'hoteles', 'extras'];
-  const VISTA_INICIAL = 'vuelos';
+  const VISTAS = ['viaje', 'vuelos', 'hoteles', 'extras'];
+  const VISTA_INICIAL = 'viaje';
 
   /**
    * Campos de la búsqueda compartida. Cada uno puede aparecer en varias
    * pantallas (atributo data-campo); al escribir en uno se copian al resto.
    */
-  const CAMPOS = ['destino', 'entrada', 'salida', 'adultos', 'ninos', 'habitaciones'];
+  const CAMPOS = ['origen', 'destino', 'entrada', 'salida', 'adultos', 'ninos', 'habitaciones'];
+
+  /** Origen por defecto de los vuelos (se puede cambiar en Tu viaje). */
+  const ORIGEN_POR_DEFECTO = 'Zaragoza';
 
   /** Edad máxima que cuenta como niño al calcular plazas. */
   const EDAD_MAX_NINO = 17;
@@ -237,6 +240,7 @@
 
   /**
    * @typedef {Object} Busqueda
+   * @property {string}   origen       Ciudad o código de salida de los vuelos.
    * @property {string}   destino      Ciudad o zona («Tenerife Sur»).
    * @property {string}   entrada      «AAAA-MM-DD» o vacío.
    * @property {string}   salida       «AAAA-MM-DD» o vacío.
@@ -274,6 +278,7 @@
       .filter((edad) => edad <= EDAD_MAX_NINO)
       .slice(0, 8);
     return {
+      origen: interpretarDestino(valorDe('origen')),
       destino: interpretarDestino(valorDe('destino')),
       entrada: valorDe('entrada'),
       salida: valorDe('salida'),
@@ -302,12 +307,14 @@
   /** Rellena los campos con valores guardados. */
   function rellenarBusqueda(valores) {
     CAMPOS.forEach((campo) => ponerValor(campo, typeof valores[campo] === 'string' ? valores[campo] : ''));
+    if (!valorDe('origen')) ponerValor('origen', ORIGEN_POR_DEFECTO);
     if (!valorDe('adultos')) ponerValor('adultos', '2');
     if (!valorDe('habitaciones')) ponerValor('habitaciones', '1');
   }
 
   /** Fechas de partida para una búsqueda nueva: entrada en 14 días, salida en 21. */
   function fechasPorDefecto() {
+    ponerValor('origen', ORIGEN_POR_DEFECTO);
     ponerValor('entrada', aISO(sumarDias(hoy(), 14)));
     ponerValor('salida', aISO(sumarDias(hoy(), 21)));
   }
@@ -370,6 +377,10 @@
   function mostrarVista() {
     const pedida = location.hash.slice(1);
     const vista = VISTAS.includes(pedida) ? pedida : VISTA_INICIAL;
+
+    // Al pasar a Vuelos desde otra pantalla, o al abrir Vuelos sin búsqueda, sale ya buscado con Tu viaje.
+    const sinBusqueda = !new URLSearchParams(window.location.search).get('flightSearch');
+    if (vista === 'vuelos' && (vistaActual && vistaActual !== 'vuelos' || !vistaActual && sinBusqueda) && abrirVuelosBuscados()) return;
 
     $$('section.vista').forEach((seccion) => { seccion.hidden = seccion.dataset.vista !== vista; });
     $$('.fondo-vista').forEach((fondo) => { fondo.classList.toggle('activo', fondo.dataset.vista === vista); });
@@ -928,11 +939,55 @@
     return { destino: ciudadPorCodigo.get(m[4]) || m[4], ida, vuelta, adultos: m[7] ? Number(m[7]) : null };
   }
 
+  /** Código IATA de lo escrito: «MIA» o «Miami» → MIA; null si no se conoce. */
+  const codigoPorCiudad = new Map();
+  AEROPUERTOS.forEach(([codigo, ciudad]) => { if (!codigoPorCiudad.has(normalizar(ciudad))) codigoPorCiudad.set(normalizar(ciudad), codigo); });
+  function codigoIATA(texto) {
+    const limpio = (texto || '').trim();
+    if (/^[A-Za-z]{3}$/.test(limpio) && ciudadPorCodigo.has(limpio.toUpperCase())) return limpio.toUpperCase();
+    return codigoPorCiudad.get(normalizar(limpio)) || null;
+  }
+
+  /**
+   * Al revés: arma el código de búsqueda de vuelos con los datos de Tu viaje
+   * (origen, ida, destino, vuelta y pasajeros: adultos, niños de 2 a 11 y bebés).
+   * @returns {?string} null si falta algo o la ciudad no tiene código conocido.
+   */
+  function codigoDeVuelo(b) {
+    const origen = codigoIATA(b.origen);
+    const destino = codigoIATA(b.destino);
+    if (!origen || !destino || origen === destino || !b.entrada) return null;
+    const ddmm = (iso) => iso.slice(8, 10) + iso.slice(5, 7);
+    // En avión, de 12 años en adelante se viaja como adulto.
+    const bebes = b.edadesNinos.filter((edad) => edad < 2).length;
+    const ninos = b.edadesNinos.filter((edad) => edad >= 2 && edad < 12).length;
+    const adultos = b.adultos + b.edadesNinos.filter((edad) => edad >= 12).length;
+    let codigo = origen + ddmm(b.entrada) + destino + (b.salida && b.salida > b.entrada ? ddmm(b.salida) : '');
+    codigo += String(Math.min(adultos, 9));
+    if (ninos || bebes) codigo += String(Math.min(ninos, 9)) + String(Math.min(bebes, 9));
+    return codigo;
+  }
+
+  /**
+   * Abre Vuelos ya buscado: recarga la página con ?flightSearch= para que el
+   * widget arranque con los resultados. Devuelve true si va a recargar.
+   */
+  function abrirVuelosBuscados() {
+    const codigo = codigoDeVuelo(leerBusqueda());
+    const actual = new URLSearchParams(window.location.search).get('flightSearch') || '';
+    if (!codigo || codigo === actual) return false;
+    ultimoVuelo = codigo;
+    window.location.replace(`${window.location.pathname}?flightSearch=${codigo}#vuelos`);
+    return true;
+  }
+
   /** Si hay una búsqueda de vuelo nueva en la URL, la pasa a Hoteles y Extras. */
   function tomarFechasDelVuelo() {
     const codigo = new URLSearchParams(window.location.search).get('flightSearch') || '';
     if (!codigo || codigo === ultimoVuelo) return;
     ultimoVuelo = codigo;
+    // Si la búsqueda salió de Tu viaje, los datos ya están: no hay nada que copiar.
+    if (codigo === codigoDeVuelo(leerBusqueda())) return;
     const vuelo = leerCodigoVuelo(codigo);
     if (!vuelo) return;
     ponerValor('destino', vuelo.destino);
@@ -985,7 +1040,7 @@
     alCambiarBusqueda();
     iniciarAvisoCookies();
 
-    ['form-hoteles', 'form-extras'].forEach((id) => {
+    ['form-viaje', 'form-hoteles', 'form-extras'].forEach((id) => {
       $(id).addEventListener('input', alCambiarBusqueda);
       $(id).addEventListener('input', ocultarNotaVuelo);
       $(id).addEventListener('submit', (e) => e.preventDefault());

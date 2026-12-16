@@ -56,6 +56,13 @@ dentro se cambian en **Travelpayouts › White Label › Design**:
 | Bordes | `#C9D6E2` |
 | Radio de las esquinas | 12 px · fuente Roboto si está en la lista |
 
+### Tu viaje primero
+
+- **Tu viaje** (`#viaje`) es la primera pantalla y la primera tarjeta de la portada: origen (Zaragoza de serie), destino, fechas y viajeros una sola vez. Vuelos, Hoteles y Extras usan esos mismos datos.
+- Al pasar a **Vuelos**, la página se abre con `?flightSearch=` armado con esos datos (`codigoDeVuelo` en `main.js`) para que el widget salga ya buscado. Solo funciona con ciudades de la lista `AEROPUERTOS`.
+- La tarjeta «Tu viaje» de la portada muestra el resumen de lo buscado (destino · fechas · viajeros), leído del navegador.
+- **Volver al recorrido:** en el panel, el botón «Volver» deja la portada donde estabas; en el buscador abierto aparte, el logo lleva a `index.html#volver`, que recupera el punto del scroll (si es de las últimas 6 horas).
+
 ### Mapas y fechas compartidas
 
 - **Mapa del destino (Extras):** Leaflet (`leaflet.js`, `leaflet.css`, licencia en `LICENSE-leaflet.txt`), con el mismo aspecto que el visor de viajes: fondo gris oscuro de Esri teñido de azul o satélite, botones redondos y chincheta turquesa. En móvil se mueve con dos dedos para no atrapar el scroll.

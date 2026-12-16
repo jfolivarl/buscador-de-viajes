@@ -147,6 +147,7 @@
   }
   .cuadro.activo { pointer-events: auto; }
   .cuadro b { font-size: clamp(1.3rem, 3.4vh, 1.8rem); font-weight: 700; line-height: 1.1; }
+  .cuadro .resumen { font-size: .85rem; line-height: 1.3; color: var(--texto); max-width: 16ch; }
   .circulo { --c: clamp(3rem, 8vh, 4.4rem); flex: none; display: grid; place-items: center; width: var(--c); height: var(--c); border-radius: 50%; border: 1px solid var(--dorado); color: var(--dorado); }
   .circulo .ico { width: 55%; height: 55%; }
   .mini { display: flex; gap: .5rem; }
@@ -197,7 +198,8 @@
   .visor:focus { outline: none; }
   .visor-cab { display: flex; align-items: center; gap: .5rem; padding: .6rem .8rem; border-bottom: 1px solid var(--line); background: var(--head); }
   .visor-tit { flex: 1; color: var(--titulo); font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .cerrar { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 1px solid rgba(255,255,255,.28); background: transparent; }
+  .cerrar { display: inline-flex; align-items: center; gap: .35rem; min-height: 2.6rem; padding: .35rem .95rem .35rem .75rem; border-radius: 999px; border: 1px solid var(--acento); background: var(--acento); color: #fff; font: inherit; font-weight: 500; font-size: .95rem; cursor: pointer; }
+  .cerrar .ico { width: 1.1rem; height: 1.1rem; }
   .fuera { display: inline-flex; align-items: center; gap: .3rem; color: var(--turquesa); font-size: .85rem; text-decoration: none; padding: .4rem; }
   .visor iframe { flex: 1; width: 100%; border: 0; background: var(--bg); }
 
@@ -223,7 +225,9 @@
     #t-ventana h2 br { display: none; }
     #t-pista { bottom: 1rem; }
   }
-  @media (max-width: 360px) { .pill { padding: .45rem .7rem; font-size: .85rem; } .brand b { font-size: .92rem; } }
+  /* Móvil: cuatro botones en el dock, más ajustados */
+  @media (max-width: 420px) { .pill { gap: .25rem; padding: .35rem .55rem; font-size: .86rem; } .pill .ico { width: .95rem; height: .95rem; } }
+  @media (max-width: 360px) { .pill { padding: .35rem .45rem; font-size: .8rem; } .pill .ico { display: none; } .brand b { font-size: .92rem; } }
 
   @media (prefers-reduced-motion: reduce) { * { transition: none; } }
 </style>
@@ -232,6 +236,7 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <symbol id="i-avion" viewBox="0 0 24 24"><path d="M21 15.5v-1.8l-8-5V4.5a1.5 1.5 0 0 0-3 0v4.2l-8 5v1.8l8-2.4v4.4l-2 1.5V21l3.5-1 3.5 1v-2l-2-1.5v-4.4z"/></symbol>
   <symbol id="i-cama" viewBox="0 0 24 24"><path d="M3 6v13M3 15h18v4M21 15v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="11" r="2"/></symbol>
+  <symbol id="i-volver" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
   <symbol id="i-flecha" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></symbol>
   <symbol id="i-trenes" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="14" rx="3"/><path d="M6 11h12M9 21l1.5-4M15 21l-1.5-4"/><circle cx="9.5" cy="14" r=".6"/><circle cx="14.5" cy="14" r=".6"/></symbol>
   <symbol id="i-excursiones" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></symbol>
@@ -286,12 +291,12 @@
       <!-- Títulos -->
 
       <!-- Cuadrados de cada escena -->
+      <a class="cuadro" id="q-viaje" href="#viaje"><span class="circulo"><svg class="ico" aria-hidden="true"><use href="#i-excursiones"/></svg></span><b>Tu viaje</b><span class="resumen" id="q-resumen">Destino, fechas y viajeros</span></a>
       <a class="cuadro" id="q-vuelos" href="#vuelos"><span class="circulo"><svg class="ico" aria-hidden="true"><use href="#i-avion"/></svg></span><b>Vuelos</b><span class="mini"><span title="Origen"><svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg></span><span title="Destino"><svg class="ico" aria-hidden="true"><use href="#i-bandera"/></svg></span><span title="Fechas"><svg class="ico" aria-hidden="true"><use href="#i-calendario"/></svg></span></span></a>
       <a class="cuadro" id="q-hoteles" href="#hoteles"><span class="circulo"><svg class="ico" aria-hidden="true"><use href="#i-cama"/></svg></span><b>Hoteles</b><span class="mini"><span title="Mapa"><svg class="ico" aria-hidden="true"><use href="#i-mapa"/></svg></span><span title="Precios"><svg class="ico" aria-hidden="true"><use href="#i-precio"/></svg></span><span title="Reserva"><svg class="ico" aria-hidden="true"><use href="#i-llave"/></svg></span></span></a>
       <a class="cuadro" id="q-extras" href="#extras"><span class="circulo"><svg class="ico" aria-hidden="true"><use href="#i-extras"/></svg></span><b>Extras</b>
         <span class="mini"><span title="Trenes"><svg class="ico" aria-hidden="true"><use href="#i-trenes"/></svg></span><span title="Excursiones"><svg class="ico" aria-hidden="true"><use href="#i-excursiones"/></svg></span><span title="Entradas"><svg class="ico" aria-hidden="true"><use href="#i-entradas"/></svg></span></span>
         </a>
-      <a class="cuadro" id="q-todo" href="#hoteles"><span class="circulo"><svg class="ico" aria-hidden="true"><use href="#i-excursiones"/></svg></span><b>Tu viaje completo</b><span class="mini"><span title="Vuelo"><svg class="ico" aria-hidden="true"><use href="#i-avion"/></svg></span><span title="Hotel"><svg class="ico" aria-hidden="true"><use href="#i-cama"/></svg></span><span title="Extras"><svg class="ico" aria-hidden="true"><use href="#i-extras"/></svg></span></span></a>
 
       <!-- Final -->
       <div class="final" id="t-final">
@@ -313,6 +318,7 @@
         <svg class="flecha" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
       </div>
       <nav class="dock" id="dock" aria-label="Opciones del buscador">
+        <a class="pill" data-op="viaje" href="#viaje"><svg class="ico" aria-hidden="true"><use href="#i-excursiones"/></svg>Viaje</a>
         <a class="pill" data-op="vuelos" href="#vuelos"><svg class="ico" aria-hidden="true"><use href="#i-avion"/></svg>Vuelos</a>
         <a class="pill" data-op="hoteles" href="#hoteles"><svg class="ico" aria-hidden="true"><use href="#i-cama"/></svg>Hoteles</a>
         <a class="pill" data-op="extras" href="#extras"><svg class="ico" aria-hidden="true"><use href="#i-extras"/></svg>Extras</a>
@@ -326,9 +332,9 @@
 <!-- El buscador, dentro de la página -->
 <div class="visor" id="visor" role="dialog" aria-modal="true" aria-label="Buscador de viajes" tabindex="-1" hidden>
   <div class="visor-cab">
+    <button class="cerrar" type="button" id="cerrar" aria-label="Volver al recorrido"><svg class="ico" aria-hidden="true"><use href="#i-volver"/></svg><span>Volver</span></button>
     <b class="visor-tit" id="visor-tit">Buscador de viajes</b>
     <a class="fuera" id="fuera" href="buscador.html" target="_blank" rel="noopener">Pestaña nueva <svg class="ico" aria-hidden="true"><use href="#i-flecha"/></svg></a>
-    <button class="cerrar" type="button" id="cerrar" aria-label="Cerrar"><svg class="ico" aria-hidden="true"><use href="#i-cerrar"/></svg></button>
   </div>
   <iframe id="marco-buscador" title="Buscador de viajes" allow="geolocation"></iframe>
 </div>
@@ -339,7 +345,7 @@
 
   /* En GitHub Pages el buscador está al lado (misma web); en otros sitios, con su dirección completa */
   var BUSCADOR = /github\.io$/.test(location.hostname) ? 'buscador.html' : 'https://jfolivarl.github.io/buscador-de-viajes/buscador.html';
-  var OPCIONES = ['vuelos', 'hoteles', 'extras'];
+  var OPCIONES = ['viaje', 'vuelos', 'hoteles', 'extras'];
   var recorrido = document.getElementById('recorrido');
   var barra = document.getElementById('barra');
   var reducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -376,14 +382,14 @@
     /* muchas nubes al abrir la ventanilla, que se van apartando al bajar */
     'c-nube1':     { origen: '50% 50%', s: [[0.0, 1], [0.09, 1.1], [0.17, 2.8]], o: [[0.0, 0.9], [0.10, 0.9], [0.17, 0]] },
     'c-nube2':     { origen: '50% 50%', s: [[0.09, 1], [0.23, 2.8]], o: [[0.09, 0], [0.12, 0.75], [0.17, 0.55], [0.23, 0]] },
-    'q-vuelos':    { o: ventana(0.15, 0.18, 0.25, 0.28), y: [[0.15, 5], [0.18, 0], [0.28, -3]], s: [[0.15, 0.92], [0.18, 1]] },
+    'q-viaje':     { o: ventana(0.15, 0.18, 0.25, 0.28), y: [[0.15, 5], [0.18, 0], [0.28, -3]], s: [[0.15, 0.92], [0.18, 1]] },
     /* cortina azul: desierto → noche */
     'cortina':     { o: [[0.86, 0], [0.88, 1], [0.89, 1], [0.91, 0]] },
     /* Escenas como fichas: cada una sube encima de la anterior, que se encoge, se redondea y se oscurece */
     'c-playa':     { origen: '58% 25%', s: [[0.25, 1], [0.52, 1.12], [0.59, 0.9]], r: [[0.52, 0], [0.59, 28]], b: [[0.52, 1], [0.59, 0.55]] },  /* zoom suave hacia la montaña */
-    'q-hoteles':   { o: ventana(0.30, 0.33, 0.51, 0.54), y: [[0.30, 5], [0.33, 0], [0.54, -3]], s: [[0.30, 0.92], [0.33, 1]] },
+    'q-vuelos':    { o: ventana(0.30, 0.33, 0.51, 0.54), y: [[0.30, 5], [0.33, 0], [0.54, -3]], s: [[0.30, 0.92], [0.33, 1]] },
     'c-montana':   { y: [[0.52, 105], [0.59, 0]], s: [[0.52, 0.88], [0.59, 1], [0.69, 1.02], [0.76, 0.9]], r: [[0.52, 28], [0.59, 0], [0.69, 0], [0.76, 28]], b: [[0.69, 1], [0.76, 0.55]] },
-    'q-extras':    { o: ventana(0.59, 0.62, 0.68, 0.71), y: [[0.59, 5], [0.62, 0], [0.71, -3]], s: [[0.59, 0.92], [0.62, 1]] },
+    'q-hoteles':   { o: ventana(0.59, 0.62, 0.68, 0.71), y: [[0.59, 5], [0.62, 0], [0.71, -3]], s: [[0.59, 0.92], [0.62, 1]] },
     'c-desierto':  { y: [[0.69, 105], [0.76, 0]], s: [[0.69, 0.88], [0.76, 1], [0.86, 1.04]], r: [[0.69, 28], [0.76, 0]] },
     /* ambiente: tres jirones de niebla en la montaña, uno junto a la cumbre en la playa y destello de sol en el desierto */
     'm-bruma1':    { x: [[0.52, -3], [0.78, 3]], o: [[0.56, 0], [0.61, 0.45], [0.72, 0.45], [0.77, 0]] },
@@ -393,7 +399,7 @@
     'p-bruma2':    { x: [[0.26, 1], [0.56, -1.5]], o: [[0.29, 0], [0.34, 0.35], [0.50, 0.35], [0.55, 0]] },
     'p-bruma3':    { x: [[0.26, -0.5], [0.56, 2.5]], o: [[0.30, 0], [0.35, 0.3], [0.50, 0.3], [0.55, 0]] },
     'd-sol':       { x: [[0.70, -1.5], [0.90, 1.5]], o: [[0.71, 0], [0.77, 0.9], [0.86, 0.9], [0.89, 0]] },
-    'q-todo':      { o: ventana(0.76, 0.79, 0.84, 0.87), y: [[0.76, 5], [0.79, 0], [0.87, -3]], s: [[0.76, 0.92], [0.79, 1]] },
+    'q-extras':    { o: ventana(0.76, 0.79, 0.84, 0.87), y: [[0.76, 5], [0.79, 0], [0.87, -3]], s: [[0.76, 0.92], [0.79, 1]] },
     'c-noche':     { origen: '50% 60%', s: [[0.88, 1.15], [0.96, 1]], o: [[0.875, 0], [0.88, 1]] },
     't-final':     { o: [[0.90, 0], [0.93, 1]] },
     'f1':          { o: [[0.91, 0], [0.94, 1]], y: [[0.91, 8], [0.94, 0]] },
@@ -402,9 +408,9 @@
     'dock':        { o: [[0.11, 0], [0.14, 1], [0.88, 1], [0.90, 0]] }
   };
 
-  var tramos = [[0.12, 0.29, 'vuelos'], [0.29, 0.56, 'hoteles'], [0.56, 0.74, 'extras']];
+  var tramos = [[0.12, 0.29, 'viaje'], [0.29, 0.56, 'vuelos'], [0.56, 0.74, 'hoteles'], [0.74, 0.88, 'extras']];
   var dockPills = Array.prototype.slice.call(document.querySelectorAll('#dock .pill'));
-  var pulsables = ['q-vuelos', 'q-hoteles', 'q-extras', 'q-todo', 't-final'];
+  var pulsables = ['q-viaje', 'q-vuelos', 'q-hoteles', 'q-extras', 't-final'];
 
   var lista = Object.keys(guion).map(function (id) {
     var d = guion[id]; d.nodo = document.getElementById(id); d.id = id;
@@ -580,7 +586,7 @@
   var marco = document.getElementById('marco-buscador');
   var fuera = document.getElementById('fuera');
   var titulo = document.getElementById('visor-tit');
-  var NOMBRES = { vuelos: 'Vuelos', hoteles: 'Hoteles', extras: 'Extras' };
+  var NOMBRES = { viaje: 'Tu viaje', vuelos: 'Vuelos', hoteles: 'Hoteles', extras: 'Extras' };
   var ultimoFoco = null;
   var scrollGuardado = 0;
 
@@ -628,6 +634,7 @@
     visor.hidden = true;
     document.body.style.overflow = '';
     window.scrollTo(0, scrollGuardado);
+    pintarResumen();
     if (ultimoFoco) ultimoFoco.focus({ preventScroll: true });
     alScroll();
   }
@@ -656,6 +663,44 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !visor.hidden) cerrar(); });
 
   window.addEventListener('hashchange', mostrar);
+
+  /* ---- Tarjeta «Tu viaje»: resumen de lo buscado (lo guarda el buscador en este navegador) ---- */
+  var MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  function fechaCorta(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+    return m ? { d: Number(m[3]), mes: MESES[Number(m[2]) - 1] } : null;
+  }
+  function pintarResumen() {
+    var b = null;
+    try { b = JSON.parse(localStorage.getItem('buscador-viajes-busqueda')); } catch (e) { b = null; }
+    var el = document.getElementById('q-resumen');
+    if (!b || !b.destino) { el.textContent = 'Destino, fechas y viajeros'; return; }
+    var partes = [b.destino];
+    var ida = fechaCorta(b.entrada), vuelta = fechaCorta(b.salida);
+    if (ida && vuelta) partes.push(ida.mes === vuelta.mes ? ida.d + '–' + vuelta.d + ' ' + ida.mes : ida.d + ' ' + ida.mes + '–' + vuelta.d + ' ' + vuelta.mes);
+    var adultos = Number(b.adultos) || 2;
+    var ninos = (String(b.ninos || '').match(/\d+/g) || []).length;
+    partes.push(adultos + (adultos === 1 ? ' adulto' : ' adultos') + (ninos ? ' y ' + ninos + (ninos === 1 ? ' niño' : ' niños') : ''));
+    el.textContent = partes.join(' · ');
+  }
+  window.addEventListener('storage', pintarResumen);
+  pintarResumen();
+
+  /* ---- Volver al recorrido desde el buscador abierto aparte: se guarda por dónde ibas ---- */
+  var CLAVE_PUNTO = 'buscador-viajes-portada';
+  function guardarPunto() {
+    try { localStorage.setItem(CLAVE_PUNTO, JSON.stringify({ y: visor.hidden ? window.scrollY : scrollGuardado, t: Date.now() })); } catch (e) { /* sin almacenamiento */ }
+  }
+  window.addEventListener('pagehide', guardarPunto);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) guardarPunto(); });
+  fuera.addEventListener('click', guardarPunto);
+  if (location.hash === '#volver') {
+    history.replaceState(null, '', location.pathname + location.search);
+    var punto = null;
+    try { punto = JSON.parse(localStorage.getItem(CLAVE_PUNTO)); } catch (e) { punto = null; }
+    /* solo si es de hace menos de 6 horas; si no, se empieza desde el principio */
+    if (punto && Date.now() - punto.t < 6 * 3600 * 1000) window.requestAnimationFrame(function () { window.scrollTo(0, punto.y); alScroll(); });
+  }
   mostrar();
 
   /* ---- Pista «sigue bajando»: cada vez que el scroll se para (1,5 s), aparece el dedo con la

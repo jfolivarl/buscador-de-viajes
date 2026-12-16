@@ -88,6 +88,7 @@
   <symbol id="i-avion" viewBox="0 0 24 24"><path d="M21 15.5v-1.8l-8-5V4.5a1.5 1.5 0 0 0-3 0v4.2l-8 5v1.8l8-2.4v4.4l-2 1.5V21l3.5-1 3.5 1v-2l-2-1.5v-4.4z"/></symbol>
   <symbol id="i-cama" viewBox="0 0 24 24"><path d="M3 6v13M3 15h18v4M21 15v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="11" r="2"/></symbol>
   <symbol id="i-flecha" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></symbol>
+  <symbol id="i-brujula" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></symbol>
   <symbol id="i-extras" viewBox="0 0 24 24"><path d="M12 3.5l2.4 5 5.4.6-4 3.7 1.1 5.4L12 15.5l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z"/></symbol>
 </svg>
 
@@ -98,7 +99,7 @@
   <svg class="deco" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><circle cx="100" cy="100" r="95"/><circle cx="100" cy="100" r="75"/><circle cx="100" cy="100" r="55"/><circle cx="100" cy="100" r="35"/><circle cx="100" cy="100" r="15"/></svg>
   <div class="wrap">
     <div class="brand">
-      <a href="#vuelos" class="logo" aria-label="Buscador de viajes, ir a Vuelos"><svg class="logo-svg" viewBox="60 60 1120 1134" width="60" height="60" aria-hidden="true" focusable="false"><defs><mask id="logo-m" maskUnits="userSpaceOnUse" x="0" y="0" width="1254" height="1254"><rect width="1254" height="1254" fill="#fff"/><rect x="525" y="60" width="200" height="190" fill="#000"/><circle cx="155" cy="627" r="52" fill="#000"/><circle cx="1083" cy="627" r="52" fill="#000"/><circle cx="615" cy="1090" r="52" fill="#000"/></mask></defs><circle cx="619" cy="627" r="464" fill="none" stroke="#FEBB01" stroke-width="24" mask="url(#logo-m)"/><g fill="#FEBB01"><circle cx="155" cy="627" r="38"/><circle cx="1083" cy="627" r="38"/><circle cx="615" cy="1090" r="38"/><path d="M695 238.6H657.7L595.3 144.1V238.6H558V85.4H595.3L657.7 180.3V85.4H695Z"/></g><path d="M780 750 L895 865" stroke="#FEBB01" stroke-width="92" stroke-linecap="round" fill="none"/><circle cx="580" cy="560" r="245" fill="#0f3f7a" stroke="currentColor" stroke-width="42"/><path fill="#FEBB01" fill-rule="evenodd" d="M584 720 L509 600 A95 95 0 1 1 659 600 Z M538 543 a46 46 0 1 0 92 0 a46 46 0 1 0 -92 0 Z"/></svg></a>
+      <a href="index.html#volver" class="logo" aria-label="Volver al recorrido de la portada"><svg class="logo-svg" viewBox="60 60 1120 1134" width="60" height="60" aria-hidden="true" focusable="false"><defs><mask id="logo-m" maskUnits="userSpaceOnUse" x="0" y="0" width="1254" height="1254"><rect width="1254" height="1254" fill="#fff"/><rect x="525" y="60" width="200" height="190" fill="#000"/><circle cx="155" cy="627" r="52" fill="#000"/><circle cx="1083" cy="627" r="52" fill="#000"/><circle cx="615" cy="1090" r="52" fill="#000"/></mask></defs><circle cx="619" cy="627" r="464" fill="none" stroke="#FEBB01" stroke-width="24" mask="url(#logo-m)"/><g fill="#FEBB01"><circle cx="155" cy="627" r="38"/><circle cx="1083" cy="627" r="38"/><circle cx="615" cy="1090" r="38"/><path d="M695 238.6H657.7L595.3 144.1V238.6H558V85.4H595.3L657.7 180.3V85.4H695Z"/></g><path d="M780 750 L895 865" stroke="#FEBB01" stroke-width="92" stroke-linecap="round" fill="none"/><circle cx="580" cy="560" r="245" fill="#0f3f7a" stroke="currentColor" stroke-width="42"/><path fill="#FEBB01" fill-rule="evenodd" d="M584 720 L509 600 A95 95 0 1 1 659 600 Z M538 543 a46 46 0 1 0 92 0 a46 46 0 1 0 -92 0 Z"/></svg></a>
       <div class="marca">
         <h1>Buscador de viajes</h1>
         <p>Vuelos, hoteles y extras en una sola página</p>
@@ -106,6 +107,7 @@
       <p class="fecha" id="hoy"></p>
     </div>
     <nav class="pestanas" aria-label="Secciones">
+      <a href="#viaje" data-vista="viaje"><svg class="ico" aria-hidden="true"><use href="#i-brujula"/></svg>Viaje</a>
       <a href="#vuelos" data-vista="vuelos"><svg class="ico" aria-hidden="true"><use href="#i-avion"/></svg>Vuelos</a>
       <a href="#hoteles" data-vista="hoteles"><svg class="ico" aria-hidden="true"><use href="#i-cama"/></svg>Hoteles</a>
       <a href="#extras" data-vista="extras"><svg class="ico" aria-hidden="true"><use href="#i-extras"/></svg>Extras</a>
@@ -115,12 +117,42 @@
 
 <!-- Fondos de escena (los mismos paisajes de la portada): cambian con cada pantalla -->
 <div class="fondos" aria-hidden="true">
+  <div class="fondo-vista" data-vista="viaje"><img src="escena-1m-costa-1920.webp" srcset="escena-1m-costa-1920.webp 1920w, escena-1m-costa-2560.webp 2560w" sizes="(max-aspect-ratio: 1/1) 160vh, 100vw" alt="" decoding="async"></div>
   <div class="fondo-vista" data-vista="vuelos"><img src="escena-1a-vista-1920.webp" srcset="escena-1a-vista-1920.webp 1920w, escena-1a-vista-2560.webp 2560w" sizes="(max-aspect-ratio: 1/1) 160vh, 100vw" alt="" decoding="async"></div>
   <div class="fondo-vista" data-vista="hoteles"><img src="escena-2-playa-1920.webp" srcset="escena-2-playa-1920.webp 1920w, escena-2-playa-2560.webp 2560w" sizes="(max-aspect-ratio: 1/1) 160vh, 100vw" alt="" decoding="async"></div>
   <div class="fondo-vista" data-vista="extras"><img src="escena-3-montana-1920.webp" srcset="escena-3-montana-1920.webp 1920w, escena-3-montana-2560.webp 2560w" sizes="(max-aspect-ratio: 1/1) 160vh, 100vw" alt="" decoding="async"></div>
 </div>
 
 <main id="vista" tabindex="-1">
+
+<!-- ============ TU VIAJE: destino, fechas y viajeros una sola vez ============ -->
+<section class="vista wrap" data-vista="viaje" aria-labelledby="t-viaje" hidden>
+  <div class="banner">
+    <span class="banner-ico" aria-hidden="true"><svg class="ico"><use href="#i-brujula"/></svg></span>
+    <p><b id="t-viaje">Tu viaje</b>Pon destino, fechas y viajeros una sola vez: Vuelos, Hoteles y Extras salen ya con estos datos.</p>
+  </div>
+  <form class="tarjeta busqueda" id="form-viaje" autocomplete="off" novalidate>
+    <div class="fila">
+      <label class="campo"><span>Origen</span><input data-campo="origen" list="destinos" placeholder="ej. Zaragoza" enterkeyhint="next"></label>
+      <label class="campo"><span>Destino</span><input data-campo="destino" list="destinos" placeholder="ej. Tenerife" enterkeyhint="next"></label>
+    </div>
+    <div class="fila fechas">
+      <label class="campo"><span>Ida</span><input data-campo="entrada" type="date"></label>
+      <label class="campo"><span>Vuelta</span><input data-campo="salida" type="date"></label>
+    </div>
+    <div class="fila">
+      <label class="campo corto"><span>Adultos</span><input data-campo="adultos" type="number" min="1" max="9" value="2" inputmode="numeric"></label>
+      <label class="campo"><span>Edades de los niños</span><input data-campo="ninos" placeholder="ej. 5, 8" inputmode="numeric"></label>
+      <label class="campo corto"><span>Habitaciones</span><input data-campo="habitaciones" type="number" min="1" max="9" value="1" inputmode="numeric"></label>
+    </div>
+    <p class="aviso" data-aviso role="status"></p>
+    <a class="cta" href="#vuelos"><svg class="ico" aria-hidden="true"><use href="#i-avion"/></svg>Ver vuelos</a>
+    <div class="ir-a">
+      <a class="pill" href="#hoteles"><svg class="ico" aria-hidden="true"><use href="#i-cama"/></svg>Ver hoteles</a>
+      <a class="pill" href="#extras"><svg class="ico" aria-hidden="true"><use href="#i-extras"/></svg>Ver extras</a>
+    </div>
+  </form>
+</section>
 
 <!-- ============ VUELOS: buscador y resultados de Travelpayouts ============ -->
 <section class="vista wrap" data-vista="vuelos" aria-labelledby="t-vuelos">
