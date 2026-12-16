@@ -80,8 +80,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://geocoding-api.open-meteo.com">
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="leaflet.css?v=20261216g">
-  <link rel="stylesheet" href="style.css?v=20261216g">
+  <link rel="stylesheet" href="leaflet.css?v=20261216h">
+  <link rel="stylesheet" href="style.css?v=20261216h">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -127,10 +127,29 @@
 
 <!-- ============ TU VIAJE: destino, fechas y viajeros una sola vez ============ -->
 <section class="vista wrap" data-vista="viaje" aria-labelledby="t-viaje" hidden>
-  <div class="banner">
-    <span class="banner-ico" aria-hidden="true"><svg class="ico"><use href="#i-maleta"/></svg></span>
-    <p><b id="t-viaje">Tu viaje</b>Pon destino, fechas y viajeros una sola vez: Vuelos, Hoteles y Extras salen ya con estos datos. Debajo, lo práctico del destino.</p>
-  </div>
+  <!-- Tarjeta de embarque: se rellena en directo con lo que escribes debajo -->
+  <article class="pase" aria-labelledby="t-viaje">
+    <header class="pase-cab">
+      <svg class="ico" aria-hidden="true"><use href="#i-maleta"/></svg>
+      <b id="t-viaje">Tu viaje</b>
+      <span>Tarjeta de embarque</span>
+    </header>
+    <div class="pase-ruta">
+      <div><small>Origen</small><strong id="pase-origen">Zaragoza</strong></div>
+      <svg class="ico pase-vuelo" aria-hidden="true"><use href="#i-avion"/></svg>
+      <div class="der"><small>Destino</small><strong id="pase-destino">Tú eliges</strong></div>
+    </div>
+    <dl class="pase-datos">
+      <div><dt>Ida</dt><dd id="pase-ida">—</dd></div>
+      <div><dt>Vuelta</dt><dd id="pase-vuelta">—</dd></div>
+      <div><dt>Viajeros</dt><dd id="pase-viajeros">2</dd></div>
+    </dl>
+    <div class="pase-corte" aria-hidden="true"></div>
+    <div class="pase-pie">
+      <p>Pon destino, fechas y viajeros una sola vez: Vuelos, Hoteles y Extras salen ya con estos datos.</p>
+      <span class="barras" aria-hidden="true"></span>
+    </div>
+  </article>
   <form class="tarjeta busqueda" id="form-viaje" autocomplete="off" novalidate>
     <div class="fila">
       <label class="campo"><span>Origen</span><input data-campo="origen" list="destinos" placeholder="ej. Zaragoza" enterkeyhint="next"></label>
@@ -141,9 +160,9 @@
       <label class="campo"><span>Vuelta</span><input data-campo="salida" type="date"></label>
     </div>
     <div class="fila">
-      <label class="campo corto"><span>Adultos</span><input data-campo="adultos" type="number" min="1" max="9" value="2" inputmode="numeric"></label>
+      <div class="campo campo-paso" role="group" aria-label="Adultos"><span>Adultos</span><div class="contador"><button type="button" data-paso="-1" aria-label="Quitar un adulto">−</button><input data-campo="adultos" type="number" min="1" max="9" value="2" inputmode="numeric" aria-label="Adultos"><button type="button" data-paso="1" aria-label="Añadir un adulto">+</button></div></div>
       <div class="campo campo-ninos" role="group" aria-label="Niños y sus edades"><span>Niños</span><input type="hidden" data-campo="ninos"><div class="contador"><button type="button" data-ninos="-1" aria-label="Quitar un niño">−</button><output aria-live="polite">0</output><button type="button" data-ninos="1" aria-label="Añadir un niño">+</button></div><div class="edades"></div><p class="aviso-ninos" role="status"></p></div>
-      <label class="campo corto"><span>Habitaciones</span><input data-campo="habitaciones" type="number" min="1" max="9" value="1" inputmode="numeric"></label>
+      <div class="campo campo-paso" role="group" aria-label="Habitaciones"><span>Habitaciones</span><div class="contador"><button type="button" data-paso="-1" aria-label="Quitar una habitación">−</button><input data-campo="habitaciones" type="number" min="1" max="9" value="1" inputmode="numeric" aria-label="Habitaciones"><button type="button" data-paso="1" aria-label="Añadir una habitación">+</button></div></div>
     </div>
     <p class="aviso" data-aviso role="status"></p>
     <a class="cta" href="#vuelos"><svg class="ico" aria-hidden="true"><use href="#i-avion"/></svg>Ver vuelos</a>
@@ -195,9 +214,9 @@
       <label class="campo"><span>Salida</span><input data-campo="salida" type="date"></label>
     </div>
     <div class="fila">
-      <label class="campo corto"><span>Adultos</span><input data-campo="adultos" type="number" min="1" max="9" value="2" inputmode="numeric"></label>
+      <div class="campo campo-paso" role="group" aria-label="Adultos"><span>Adultos</span><div class="contador"><button type="button" data-paso="-1" aria-label="Quitar un adulto">−</button><input data-campo="adultos" type="number" min="1" max="9" value="2" inputmode="numeric" aria-label="Adultos"><button type="button" data-paso="1" aria-label="Añadir un adulto">+</button></div></div>
       <div class="campo campo-ninos" role="group" aria-label="Niños y sus edades"><span>Niños</span><input type="hidden" data-campo="ninos"><div class="contador"><button type="button" data-ninos="-1" aria-label="Quitar un niño">−</button><output aria-live="polite">0</output><button type="button" data-ninos="1" aria-label="Añadir un niño">+</button></div><div class="edades"></div><p class="aviso-ninos" role="status"></p></div>
-      <label class="campo corto"><span>Habitaciones</span><input data-campo="habitaciones" type="number" min="1" max="9" value="1" inputmode="numeric"></label>
+      <div class="campo campo-paso" role="group" aria-label="Habitaciones"><span>Habitaciones</span><div class="contador"><button type="button" data-paso="-1" aria-label="Quitar una habitación">−</button><input data-campo="habitaciones" type="number" min="1" max="9" value="1" inputmode="numeric" aria-label="Habitaciones"><button type="button" data-paso="1" aria-label="Añadir una habitación">+</button></div></div>
     </div>
     <p class="nota-vuelo" data-nota-vuelo hidden><svg class="ico" aria-hidden="true"><use href="#i-avion"/></svg><span>Fechas y destino tomados de tu vuelo. Puedes cambiarlos.</span></p>
     <p class="aviso" data-aviso role="status"></p>
@@ -243,7 +262,7 @@
   <button type="button" class="pill" id="cookies-ok">Entendido</button>
 </div>
 
-<script src="leaflet.js?v=20261216g"></script>
-<script src="main.js?v=20261216g"></script>
+<script src="leaflet.js?v=20261216h"></script>
+<script src="main.js?v=20261216h"></script>
 </body>
 </html>

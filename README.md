@@ -60,6 +60,8 @@ la web no llega a sus campos):
 
 ### Tu viaje primero
 
+- Arriba, una **tarjeta de embarque** que se rellena en directo con origen, destino, fechas y viajeros.
+
 - **Tu viaje** (`#viaje`) es la primera pantalla y la primera tarjeta de la portada: origen (Zaragoza de serie), destino, fechas y viajeros una sola vez. Vuelos, Hoteles y Extras usan esos mismos datos.
 - Al pasar a **Vuelos**, la página se abre con `?flightSearch=` armado con esos datos (`codigoDeVuelo` en `main.js`) para que el widget salga ya buscado. Con ciudades fuera de la lista `AEROPUERTOS`, el código se pide a Travelpayouts.
 - La tarjeta «Tu viaje» de la portada muestra el resumen de lo buscado (destino · fechas · viajeros), leído del navegador.
@@ -67,6 +69,7 @@ la web no llega a sus campos):
 
 ### Viajeros
 
+- **Adultos y habitaciones:** contadores − / +. Nunca más habitaciones que adultos.
 - **Niños:** contador − / + y un desplegable de edad por niño (hasta 6). Las edades se guardan en el campo oculto `ninos`.
 - **Tope:** 9 viajeros por reserva de vuelo (adultos + niños), como en las aerolíneas; los adultos se ajustan solos si se pasa.
 - **Bebés:** en Vuelos va un bebé (menor de 2) por adulto; los que sobren se buscan como niños con asiento, con aviso.

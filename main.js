@@ -285,8 +285,44 @@
       else if (adultos + edades.length >= MAX_VIAJEROS) aviso.textContent = `Máximo ${MAX_VIAJEROS} viajeros por reserva de vuelo (adultos y niños).`;
       else aviso.textContent = '';
     });
-    // Los adultos no pueden pasar del tope junto con los niños.
+    // Los adultos no pueden pasar del tope junto con los niños; cada habitación necesita un adulto.
     camposDe('adultos').forEach((campo) => { campo.max = String(Math.max(1, MAX_VIAJEROS - edades.length)); });
+    camposDe('habitaciones').forEach((campo) => { campo.max = String(adultosActuales()); });
+    actualizarPasos();
+  }
+
+  /* ---------------------------------------------------------------------------
+   * Contadores − / + de adultos y habitaciones (igual que el de niños).
+   * ------------------------------------------------------------------------ */
+  function actualizarPasos() {
+    $$('.campo-paso').forEach((bloque) => {
+      const campo = bloque.querySelector('input');
+      const valor = parseInt(campo.value, 10) || 1;
+      bloque.querySelector('[data-paso="-1"]').disabled = valor <= Number(campo.min || 1);
+      bloque.querySelector('[data-paso="1"]').disabled = valor >= Number(campo.max || 9);
+    });
+  }
+
+  function iniciarPasos() {
+    $$('.campo-paso').forEach((bloque) => {
+      bloque.addEventListener('click', (e) => {
+        const boton = e.target.closest('[data-paso]');
+        if (!boton) return;
+        const campo = bloque.querySelector('input');
+        const nuevo = Math.min(Math.max((parseInt(campo.value, 10) || 1) + Number(boton.dataset.paso), Number(campo.min || 1)), Number(campo.max || 9));
+        campo.value = String(nuevo);
+        campo.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+    });
+    camposDe('habitaciones').forEach((campo) => campo.addEventListener('input', corregirHabitaciones));
+    actualizarPasos();
+  }
+
+  /** Nunca más habitaciones que adultos. */
+  function corregirHabitaciones() {
+    const tope = adultosActuales();
+    if ((parseInt(valorDe('habitaciones'), 10) || 1) > tope) camposDe('habitaciones').forEach((campo) => { campo.value = String(tope); });
+    actualizarPasos();
   }
 
   /** Si al cambiar los adultos se pasa del tope de viajeros, se ajusta. */
@@ -295,6 +331,7 @@
     const escrito = parseInt(valorDe('adultos'), 10);
     if (escrito > tope) camposDe('adultos').forEach((campo) => { campo.value = String(tope); });
     pintarNinos();
+    corregirHabitaciones();
   }
 
   function iniciarNinos() {
@@ -396,12 +433,23 @@
    * pantallas, guarda y actualiza lo que depende de la búsqueda.
    * @param {Event} [evento]
    */
+  /** Tarjeta de embarque de Tu viaje: se rellena con lo que llevas escrito. */
+  function pintarPase(b) {
+    if (!$('pase-destino')) return;
+    $('pase-origen').textContent = b.origen || ORIGEN_POR_DEFECTO;
+    $('pase-destino').textContent = b.destino || 'Tú eliges';
+    $('pase-ida').textContent = b.entrada ? fechaCorta(b.entrada) : '—';
+    $('pase-vuelta').textContent = b.salida ? fechaCorta(b.salida) : '—';
+    $('pase-viajeros').textContent = String(b.adultos + b.edadesNinos.length);
+  }
+
   function alCambiarBusqueda(evento) {
     const origen = evento && evento.target;
     if (origen && origen.dataset && origen.dataset.campo) {
       camposDe(origen.dataset.campo).forEach((campo) => { if (campo !== origen) campo.value = origen.value; });
     }
     const b = leerBusqueda();
+    pintarPase(b);
     guardarLocal(ALMACEN.busqueda, valoresBusqueda());
     $$('[data-aviso]').forEach((el) => { el.textContent = avisosBusqueda(b); });
     pintarProveedores(b);
@@ -1181,6 +1229,7 @@
     cargarSugerencias();
     cargarBusquedaGuardada();
     iniciarNinos();
+    iniciarPasos();
     pintarFechaHoy();
     mostrarVista();
     alCambiarBusqueda();
