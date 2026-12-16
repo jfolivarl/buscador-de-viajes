@@ -117,7 +117,7 @@
   #t-ventana h2 { font-size: clamp(2rem, 6.5vw, 3.8rem); font-weight: 700; color: #fff; line-height: 1.04; }
   #t-pista { bottom: 6vh; color: var(--dorado); font-size: .95rem; font-weight: 500; }
   /* Aviso de «sigue bajando»: dedo y flecha que aparecen si se para el scroll */
-  .sigue { position: absolute; z-index: 31; right: max(1rem, env(safe-area-inset-right)); bottom: 5rem; display: flex; flex-direction: column; align-items: center; gap: 0; width: 3.6rem; padding: .55rem 0 .35rem; border-radius: 999px; background: rgba(11, 23, 34, .55); border: 1px solid rgba(214, 173, 85, .35); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: var(--dorado); pointer-events: none; opacity: 0; transition: opacity .6s ease; }
+  .sigue { position: absolute; z-index: 31; right: max(1rem, env(safe-area-inset-right)); bottom: 6.2rem; display: flex; flex-direction: column; align-items: center; gap: 0; width: 3.6rem; padding: .55rem 0 .35rem; border-radius: 999px; background: rgba(11, 23, 34, .55); border: 1px solid rgba(214, 173, 85, .35); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: var(--dorado); pointer-events: none; opacity: 0; transition: opacity .6s ease; }
   .sigue.visible { opacity: 1; }
   .sigue svg { width: 2.4rem; height: 2.4rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
   .sigue .dedo { animation: deslizar 1.6s ease-in-out infinite; }
@@ -127,7 +127,7 @@
   @media (prefers-reduced-motion: reduce) { .sigue .dedo, .sigue .flecha { animation: none; } }
   /* En móvil, más pequeño */
   @media (max-width: 767px) {
-    .sigue { width: 2.6rem; padding: .4rem 0 .25rem; bottom: 4.4rem; }
+    .sigue { width: 2.6rem; padding: .4rem 0 .25rem; bottom: 5.6rem; }
     .sigue svg { width: 1.6rem; height: 1.6rem; }
     .sigue .flecha { width: 1.1rem; height: 1.1rem; }
   }
