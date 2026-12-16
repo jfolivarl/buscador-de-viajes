@@ -221,18 +221,12 @@ h4.sub::before { content: ""; flex: none; width: .5rem; height: .5rem; border-ra
    iconos #8C6D24, texto principal #172D43, bordes #C9D6E2, radio 12 px. */
 .widget-vuelos {
   min-height: 12rem; padding: 1rem; overflow: hidden;
-  /* Texto oscuro de marca para lo que el widget no colorea (desplegables de ciudades, listas): se lee sobre sus fondos blancos */
-  color: #172D43;
   /* (el panel claro anterior se sustituye por el cristal de la sección «Fondos de escena») */
 }
 .widget-vuelos > div { zoom: var(--escala); }
 /* Dentro del widget, controles en claro (como sus propias tarjetas blancas):
    sin esto heredan el modo oscuro de la página y salen negros */
 .widget-vuelos > div { color-scheme: light; }
-/* Texto de los campos del widget en el azul de la marca: salía gris muy claro sobre blanco */
-.widget-vuelos #tpwl-search input,
-.widget-vuelos #tpwl-search select { color: #172D43; -webkit-text-fill-color: #172D43; opacity: 1; }
-.widget-vuelos #tpwl-search input::placeholder { color: #5b6b7b; -webkit-text-fill-color: #5b6b7b; }
 
 /* Nota «fechas tomadas de tu vuelo» en Hoteles y Extras */
 .nota-vuelo { display: flex; align-items: center; gap: .45rem; margin-top: .7rem; padding: .45rem .75rem; border: 1px solid rgba(214, 173, 85, .45); border-radius: .9rem; color: var(--dorado); font-size: .82rem; width: fit-content; max-width: 100%; }
