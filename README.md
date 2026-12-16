@@ -42,8 +42,9 @@ Hoteles o Extras y una barra fija abajo con los tres; al pulsarlos se abre
 
 ### Aspecto del buscador de vuelos
 
-El widget de Travelpayouts va sobre un panel claro de la marca. Los colores de
-dentro se cambian en **Travelpayouts › White Label › Design**:
+El widget de Travelpayouts va sobre el cristal de la sección. Los colores de
+dentro solo se cambian en **Travelpayouts › White Label › Design** (el estilo de
+la web no llega a sus campos):
 
 | Ajuste | Valor |
 |---|---|
@@ -52,14 +53,15 @@ dentro se cambian en **Travelpayouts › White Label › Design**:
 | Texto del botón | `#FFFFFF` |
 | Enlaces | `#127A83` |
 | Iconos del formulario | `#8C6D24` |
-| Texto principal | `#172D43` |
+| Texto principal (ciudades, fechas, pasajeros) | `#172D43` |
+| Texto secundario (clase, códigos de aeropuerto) | `#5B6B7B` |
 | Bordes | `#C9D6E2` |
 | Radio de las esquinas | 12 px · fuente Roboto si está en la lista |
 
 ### Tu viaje primero
 
 - **Tu viaje** (`#viaje`) es la primera pantalla y la primera tarjeta de la portada: origen (Zaragoza de serie), destino, fechas y viajeros una sola vez. Vuelos, Hoteles y Extras usan esos mismos datos.
-- Al pasar a **Vuelos**, la página se abre con `?flightSearch=` armado con esos datos (`codigoDeVuelo` en `main.js`) para que el widget salga ya buscado. Solo funciona con ciudades de la lista `AEROPUERTOS`.
+- Al pasar a **Vuelos**, la página se abre con `?flightSearch=` armado con esos datos (`codigoDeVuelo` en `main.js`) para que el widget salga ya buscado. Con ciudades fuera de la lista `AEROPUERTOS`, el código se pide a Travelpayouts.
 - La tarjeta «Tu viaje» de la portada muestra el resumen de lo buscado (destino · fechas · viajeros), leído del navegador.
 - **Volver al recorrido:** en el panel, el botón «Volver» deja la portada donde estabas; en el buscador abierto aparte, el logo lleva a `index.html#volver`, que recupera el punto del scroll (si es de las últimas 6 horas).
 
