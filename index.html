@@ -117,9 +117,7 @@
   .intro { position: absolute; z-index: 22; left: 0; right: 0; padding: 0 1.4rem; text-align: center; pointer-events: none; will-change: transform, opacity; }
   #t-marca { top: 7vh; }
   #t-marca h1 { margin-top: 0; font-size: clamp(1.9rem, 6.5vw, 3.6rem); font-weight: 700; color: var(--titulo); line-height: 1.05; }
-  #t-marca p, #t-ventana p { margin: .45rem auto 0; max-width: 40ch; color: var(--texto); font-size: clamp(.95rem, 2vw, 1.1rem); }
-  #t-ventana { top: 7vh; opacity: 0; }
-  #t-ventana h2 { font-size: clamp(2rem, 6.5vw, 3.8rem); font-weight: 700; color: #fff; line-height: 1.04; }
+  #t-marca p { margin: .45rem auto 0; max-width: 40ch; color: var(--texto); font-size: clamp(.95rem, 2vw, 1.1rem); }
   #t-pista { bottom: 6vh; color: var(--dorado); font-size: .95rem; font-weight: 500; }
   /* Aviso de «sigue bajando»: dedo y flecha que aparecen si se para el scroll */
   .sigue { position: absolute; z-index: 31; right: max(1rem, env(safe-area-inset-right)); bottom: 6.2rem; display: flex; flex-direction: column; align-items: center; gap: 0; width: 3.6rem; padding: .55rem 0 .35rem; border-radius: 999px; background: rgba(11, 23, 34, .55); border: 1px solid rgba(214, 173, 85, .35); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: var(--dorado); pointer-events: none; opacity: 0; transition: opacity .6s ease; }
@@ -258,10 +256,9 @@
     .final-in > p { display: none; }
     .circulo { --c: 2.8rem; }
     .dock { bottom: .5rem; }
-    #t-marca, #t-ventana { top: 1rem; }
-    #t-marca p, #t-ventana p, #t-marca .punto, #t-ventana .punto { display: none; }
-    #t-marca h1, #t-ventana h2 { font-size: 1.6rem; }
-    #t-ventana h2 br { display: none; }
+    #t-marca { top: 1rem; }
+    #t-marca p, #t-marca .punto { display: none; }
+    #t-marca h1 { font-size: 1.6rem; }
     #t-pista { bottom: 1rem; }
   }
   /* Móvil: cuatro botones en el dock, más ajustados */
@@ -328,7 +325,6 @@
       <div class="estor-marco lateral" id="estor-i"><div class="estor" id="estor-li"><span class="tirador"></span></div></div>
       <div class="estor-marco lateral" id="estor-d"><div class="estor" id="estor-ld"><span class="tirador"></span></div></div>
       <div class="intro" id="t-marca"><span class="punto">Bienvenido a bordo</span><h1>Buscador de viajes</h1><p>Vuelos, hoteles y extras en una sola página</p></div>
-      <div class="intro" id="t-ventana"><span class="punto">Embarque</span><h2>Tu viaje empieza <br>en la ventanilla</h2><p>Sube la persiana y mira hacia fuera.</p></div>
       <p class="intro" id="t-pista">Desliza para subir la persiana ↓</p>
 
       <!-- Títulos -->
@@ -426,7 +422,6 @@
     'estor-li':    { yp: [[0.016, 0], [0.055, -101]] },
     'estor-ld':    { yp: [[0.022, 0], [0.06, -101]] },
     't-marca':     { o: [[0.015, 1], [0.03, 0]], y: [[0.015, 0], [0.03, -3]] },
-    't-ventana':   { o: ventana(0.03, 0.04, 0.06, 0.075), y: [[0.03, 3], [0.04, 0], [0.075, -4]] },
     'cabina':      { cam: [[0.065, 0], [0.13, 2.78]] },  /* escala en logaritmo: el acercamiento va a velocidad constante */
     /* Descenso continuo: al salir por la ventanilla aparece la costa y la cámara baja hasta la playa */
     /* Descenso: por la ventanilla se ven las nubes y la bahía; la cámara baja hacia la costa y llega a la playa.
