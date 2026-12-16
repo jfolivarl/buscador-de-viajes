@@ -250,6 +250,9 @@
    * Las edades se guardan igual que antes, en el campo oculto «ninos».
    * ------------------------------------------------------------------------ */
   const MAX_NINOS = 6;
+  /** Máximo de viajeros por reserva de vuelo (adultos + niños), como en las aerolíneas. */
+  const MAX_VIAJEROS = 9;
+  const adultosActuales = () => Math.min(Math.max(parseInt(valorDe('adultos'), 10) || 1, 1), MAX_VIAJEROS);
   const EDAD_POR_DEFECTO = 5;
   const edadesGuardadas = () => (valorDe('ninos').match(/\d+/g) || []).map(Number).filter((n) => n >= 0 && n <= 17);
   const textoEdad = (n) => (n === 0 ? 'Menos de 1 año' : `${n} ${n === 1 ? 'año' : 'años'}`);
@@ -266,7 +269,7 @@
     $$('.campo-ninos').forEach((bloque) => {
       bloque.querySelector('output').textContent = String(edades.length);
       bloque.querySelector('[data-ninos="-1"]').disabled = edades.length === 0;
-      bloque.querySelector('[data-ninos="1"]').disabled = edades.length >= MAX_NINOS;
+      bloque.querySelector('[data-ninos="1"]').disabled = edades.length >= MAX_NINOS || adultosActuales() + edades.length >= MAX_VIAJEROS;
       const lista = bloque.querySelector('.edades');
       lista.replaceChildren(...edades.map((edad, i) => {
         const select = document.createElement('select');
@@ -274,7 +277,24 @@
         for (let n = 0; n <= 17; n += 1) select.add(new Option(textoEdad(n), String(n), false, n === edad));
         return select;
       }));
+      // Avisos: tope de 9 viajeros y un bebé por adulto en el avión.
+      const bebes = edades.filter((edad) => edad < 2).length;
+      const adultos = adultosActuales();
+      const aviso = bloque.querySelector('.aviso-ninos');
+      if (bebes > adultos) aviso.textContent = `En avión va un bebé por adulto: con ${bebes} bebés y ${adultos} ${adultos === 1 ? 'adulto' : 'adultos'}, ${bebes - adultos === 1 ? 'uno irá' : `${bebes - adultos} irán`} con asiento propio.`;
+      else if (adultos + edades.length >= MAX_VIAJEROS) aviso.textContent = `Máximo ${MAX_VIAJEROS} viajeros por reserva de vuelo (adultos y niños).`;
+      else aviso.textContent = '';
     });
+    // Los adultos no pueden pasar del tope junto con los niños.
+    camposDe('adultos').forEach((campo) => { campo.max = String(Math.max(1, MAX_VIAJEROS - edades.length)); });
+  }
+
+  /** Si al cambiar los adultos se pasa del tope de viajeros, se ajusta. */
+  function corregirAdultos() {
+    const tope = Math.max(1, MAX_VIAJEROS - edadesGuardadas().length);
+    const escrito = parseInt(valorDe('adultos'), 10);
+    if (escrito > tope) camposDe('adultos').forEach((campo) => { campo.value = String(tope); });
+    pintarNinos();
   }
 
   function iniciarNinos() {
@@ -292,6 +312,7 @@
         cambiarNinos([...bloque.querySelectorAll('.edades select')].map((s) => Number(s.value)), bloque);
       });
     });
+    camposDe('adultos').forEach((campo) => campo.addEventListener('input', corregirAdultos));
     pintarNinos();
   }
 
@@ -476,6 +497,7 @@
       q.set('address', b.destino);
     }
     if (b.edadesNinos.length) q.set('children', String(b.edadesNinos.length));
+    if (b.habitaciones > 1) q.set('rooms', String(b.habitaciones));
     if (b.entrada) q.set('checkin', b.entrada);
     if (b.entrada && b.salida) q.set('checkout', b.salida);
     return `https://www.stay22.com/embed/gm?${q}`;
@@ -1074,9 +1096,11 @@
     if (!origen || !destino || origen === destino || !b.entrada) return null;
     const ddmm = (iso) => iso.slice(8, 10) + iso.slice(5, 7);
     // En avión, de 12 años en adelante se viaja como adulto.
-    const bebes = b.edadesNinos.filter((edad) => edad < 2).length;
-    const ninos = b.edadesNinos.filter((edad) => edad >= 2 && edad < 12).length;
     const adultos = b.adultos + b.edadesNinos.filter((edad) => edad >= 12).length;
+    // Un bebé sin asiento por adulto; los que sobren viajan como niños con asiento.
+    const todosBebes = b.edadesNinos.filter((edad) => edad < 2).length;
+    const bebes = Math.min(todosBebes, adultos);
+    const ninos = b.edadesNinos.filter((edad) => edad >= 2 && edad < 12).length + (todosBebes - bebes);
     let codigo = origen + ddmm(b.entrada) + destino + (b.salida && b.salida > b.entrada ? ddmm(b.salida) : '');
     codigo += String(Math.min(adultos, 9));
     if (ninos || bebes) codigo += String(Math.min(ninos, 9)) + String(Math.min(bebes, 9));

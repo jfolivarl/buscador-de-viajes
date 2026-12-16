@@ -168,6 +168,8 @@ button { cursor: pointer; }
 .fila:has(.campo-ninos) { align-items: flex-start; }
 .campo-ninos .edades { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .4rem; }
 .campo-ninos .edades:empty { display: none; }
+.campo-ninos .aviso-ninos { margin-top: .4rem; color: var(--dorado); font-size: .82rem; line-height: 1.35; }
+.campo-ninos .aviso-ninos:empty { display: none; }
 .campo-ninos select { flex: 1 1 8rem; min-height: 2.75rem; padding: .4rem .6rem; border: 1px solid var(--pill-borde); border-radius: .75rem; background: var(--surface); color: var(--titulo); font: inherit; font-size: 1rem; }
 .campo-ninos select:focus, .campo-ninos .contador button:focus-visible { border-color: var(--acento-texto); outline: 2px solid var(--acento-texto); outline-offset: 1px; }
 .campo input[type="date"] { line-height: 1.2; text-align: left; }

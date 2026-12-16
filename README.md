@@ -65,6 +65,13 @@ la web no llega a sus campos):
 - La tarjeta «Tu viaje» de la portada muestra el resumen de lo buscado (destino · fechas · viajeros), leído del navegador.
 - **Volver al recorrido:** en el panel, el botón «Volver» deja la portada donde estabas; en el buscador abierto aparte, el logo lleva a `index.html#volver`, que recupera el punto del scroll (si es de las últimas 6 horas).
 
+### Viajeros
+
+- **Niños:** contador − / + y un desplegable de edad por niño (hasta 6). Las edades se guardan en el campo oculto `ninos`.
+- **Tope:** 9 viajeros por reserva de vuelo (adultos + niños), como en las aerolíneas; los adultos se ajustan solos si se pasa.
+- **Bebés:** en Vuelos va un bebé (menor de 2) por adulto; los que sobren se buscan como niños con asiento, con aviso.
+- **Hoteles:** Stay22 recibe adultos, número de niños (no admite edades) y habitaciones.
+
 ### Mapas y fechas compartidas
 
 - **Mapa del destino (Tu viaje, en la ficha «Tu destino»):** Leaflet (`leaflet.js`, `leaflet.css`, licencia en `LICENSE-leaflet.txt`), con el mismo aspecto que el visor de viajes: fondo gris oscuro de Esri teñido de azul o satélite, botones redondos y chincheta turquesa. En móvil se mueve con dos dedos para no atrapar el scroll.
